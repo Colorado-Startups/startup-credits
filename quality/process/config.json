@@ -1,5 +1,5 @@
 {
- "comment": "Process page config and the repo's maps file (Git Crafter actions/pages/action.yml; maps: pages/maps/README.md). No deploy map: this repo ships no deployment. Triage drops its card step: this repo has no project board, so projects.latest_cycle_hours is not on its Quality page (pages/maps/README.md).",
+ "comment": "Process page config and the repo's maps file (Git Crafter actions/pages/action.yml; maps: pages/maps/README.md), engine v7.2.0. No deploy map: this repo ships no deployment. Triage drops its card step: this repo has no project board, so projects.latest_cycle_hours is not on its Quality page (pages/maps/README.md). The guard map comes from the Claudius pack that quality/config.json pins. The Process page draws build, ci and testing; v7 has no claude or tokens Process tab, so those are on the Quality page's Claudius tabs.",
  "repos": [
   "startup-credits"
  ],
@@ -44,9 +44,7 @@
  "tabs": [
   "build",
   "ci",
-  "testing",
-  "claude",
-  "tokens"
+  "testing"
  ],
  "heading": "startup-credits",
  "collector": "Git Crafter actions/pages",
