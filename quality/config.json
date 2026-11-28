@@ -1,21 +1,25 @@
 {
- "comment": "Quality, Speed and Consumption config (Git Crafter quality/CONFIG.md). Tabs this repo has no use for are dropped: no projects board, design, usability, desktop app or deploy.",
+ "comment": "Quality, Speed and Consumption config (Git Crafter quality/CONFIG.md), engine v7.2.0. v7 maps the tabs onto GitHub's (templates/quality/README.md, From v6 to v7): tests moved to actions and code, tools to dependabot, and security split into security, dependabot and scanning. Credits comes from the compute-crafter pack and the five Claude tabs from the Claudius pack, each pinned at a full commit SHA and named as [id, Name] pairs because actions/pages reads this list before it checks the packs out. Dropped: discussions (Discussions is off), projects (no board), pages (no website of its own) and the desktop app tab.",
  "tabs": [
   "code",
   "documentation",
   "issues",
   "pull-requests",
   "actions",
-  "tests",
   "security",
+  "dependabot",
+  "scanning",
   "insights",
   "settings",
-  "tools",
-  "credits",
-  "claude",
-  "claude-settings",
-  "blockers",
-  "tokens",
-  "instructions"
+  ["credits", "Credits"],
+  ["claude", "Claude"],
+  ["claude-settings", "Claude settings"],
+  ["blockers", "Blockers"],
+  ["tokens", "Tokens"],
+  ["instructions", "Instructions"]
+ ],
+ "packs": [
+  "Colorado-Startups/claudius@a6f07b1b6987e29e37169682fd46f5714b77608a",
+  "SoulCraft-Org/compute-crafter@1a61a98297af903cf56d17d90303020cfcf60705"
  ]
 }
