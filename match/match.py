@@ -257,13 +257,13 @@ def match(catalog, profile, year):
 
 
 NO_COMPANY = ("No company yet? Credits that need no company are in "
-              "https://github.com/Colorado-Compute/compute-credits")
+              "https://github.com/SoulCraft-Org/pylon")
 
 
 def report(results, catalog_checked, incorporated=None):
     """The short list: programs to apply for (yes), then ones to confirm (check), each with its steps and link.
     Programs that do not qualify are named on one line each, with the first reason. A profile that is not
-    incorporated, or leaves it blank, first gets the pointer to compute-credits, where the no-company credits live."""
+    incorporated, or leaves it blank, first gets the pointer to SoulCraft-Org/pylon, where the no-company credits live."""
     lines = [NO_COMPANY] if incorporated is not True else []
     lines += [f"Programs from the catalog checked {catalog_checked}. Amounts are the published ceilings, as each "
              "source page states them. Meeting the rules is not acceptance: each provider decides.", ""]
@@ -389,10 +389,10 @@ def self_test():
     cases.append(("every result carries the apply link and steps",
                   all(r["apply_link"] and r["apply_steps"] for r in got.values())))
     text = report(match(catalog, gpu, year), "2026-11-02", gpu["incorporated"])
-    cases.append(("an incorporated profile gets no compute-credits pointer", NO_COMPANY not in text))
+    cases.append(("an incorporated profile gets no pylon pointer", NO_COMPANY not in text))
     for name, inc in (("not incorporated", False), ("blank incorporated", None)):
         first = report(match(catalog, dict(good, incorporated=inc), year), "2026-11-02", inc).split("\n")[0]
-        cases.append((f"a {name} profile's short list opens with the compute-credits pointer", first == NO_COMPANY))
+        cases.append((f"a {name} profile's short list opens with the pylon pointer", first == NO_COMPANY))
     cases.append(("the short list prints numbered steps and the apply link",
                   "    1. Read the page." in text and "apply: https://example.com/apply" in text))
     cases.append(("the short list names a non-match on one line with its reason",

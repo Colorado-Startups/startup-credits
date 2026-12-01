@@ -28,7 +28,7 @@
 
 ## What stays out
 
-A program anyone may join with no company lives in [Colorado-Compute/compute-credits](https://github.com/Colorado-Compute/compute-credits), not here. A program is left out when its page says it is closed, when its page cannot be read, when the page does not confirm the program or its amount, or by Colorado Startups policy. Application drafts, partner tracks, account records and any `cs_*` or `evidence` field stay in a private repository. `check.py` and `tools/checks.py` refuse them here.
+A program anyone may join with no company lives in [SoulCraft-Org/pylon](https://github.com/SoulCraft-Org/pylon), not here. A program is left out when its page says it is closed, when its page cannot be read, when the page does not confirm the program or its amount, or by Colorado Startups policy. Application drafts, partner tracks, account records and any `cs_*` or `evidence` field stay in a private repository. `check.py` and `tools/checks.py` refuse them here.
 
 ## Commands
 

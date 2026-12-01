@@ -260,7 +260,7 @@ def self_test():
         ("a private top-level key is refused", env([good], cs_summary="x"), True),
         ("a missing field is refused", env([without("apply_steps")]), True),
         ("a bad bucket fails", env([v(bucket="seed")]), True),
-        ("a no_incorporation row fails: those live in compute-credits", env([v(bucket="no_incorporation")]), True),
+        ("a no_incorporation row fails: those live in SoulCraft-Org/pylon", env([v(bucket="no_incorporation")]), True),
         ("a string amount fails", env([v(credit_max="$5,000")]), True),
         ("a first amount above the max fails", env([v(credit_first=9000)]), True),
         ("a missing computed flag fails", env([without("credit_max_computed")]), True),
