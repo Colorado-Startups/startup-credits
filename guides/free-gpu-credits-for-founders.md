@@ -22,13 +22,13 @@ The catalog lists 45 programs. Run [`match/match.py`](../match/README.md) with y
 | Use an email on your company's domain | AWS Activate, Cloudflare and Baseten refuse free email providers |
 | Open a new Microsoft account for Microsoft for Startups | Microsoft for Startups needs a new personal Microsoft account with no prior Azure offer, so an Azure free account login does not qualify (`microsoft`) |
 | Apply for Kiro before AWS Activate if you want both | Kiro startup credits exclude startups with active Activate Credits (`aws-activate`) |
-| Know that the AWS Free plan blocks Activate | A Free plan account is not eligible for promotional credits; a Paid plan account is (`aws-free-plan` in compute-credits) |
+| Know that the AWS Free plan blocks Activate | A Free plan account is not eligible for promotional credits; a Paid plan account is (`aws-free-plan` in SoulCraft-Org/pylon) |
 | Skip the Baseten $250 credit if you want the startup program | The Baseten AI Startup Program only enrolls net new customers that never received Baseten credits (`baseten-startup`) |
 | Activate Microsoft credits in time | Microsoft says credits must be activated within 90 days of accepting the agreement, with no extensions (`microsoft`) |
 
 ## No company yet
 
-Credits anyone can get with no company, such as the AWS Free plan, the Azure free account, the Oracle Cloud Free Trial, AMD Developer Cloud, Modal Starter and Deepgram, are in [Colorado-Compute/compute-credits](https://github.com/Colorado-Compute/compute-credits). Each row there has its amount, its card rule and what happens past the credit.
+Credits anyone can get with no company, such as the AWS Free plan, the Azure free account, the Oracle Cloud Free Trial, AMD Developer Cloud, Modal Starter and Deepgram, are in [SoulCraft-Org/pylon](https://github.com/SoulCraft-Org/pylon). Each row there has its amount, its card rule and what happens past the credit.
 
 ## Once you are incorporated
 
