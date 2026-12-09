@@ -1,0 +1,34 @@
+name: Update a Perk
+description: Fix an amount, eligibility rule, trap, or broken URL on an existing catalog row.
+labels: ["catalog", "perk: update"]
+body:
+  - type: markdown
+    attributes:
+      value: Update facts from the provider's own `https://` page. No em dashes, no emails, no `cs_*` fields.
+  - type: input
+    id: program_id
+    attributes:
+      label: Program ID
+      description: Exact `id` slug from `catalog/programs.json`.
+      placeholder: "Example: aws-activate"
+    validations:
+      required: true
+  - type: textarea
+    id: changes
+    attributes:
+      label: Changes Table
+      value: |
+        | Field | Current value | Updated value |
+        | --- | --- | --- |
+        | `credit_max` / `term` / `link` | | |
+        | `source` | | |
+        | `checked` (`YYYY-MM-DD`) | | |
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Source Quote or Freshness Finding
+      description: Short quote from the provider page or row from `scripts/freshness.py`.
+    validations:
+      required: false

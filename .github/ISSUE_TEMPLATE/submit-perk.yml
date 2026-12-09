@@ -1,0 +1,69 @@
+name: Submit a Perk
+description: Propose a verified startup credit or discount program from a first-party provider page.
+labels: ["catalog", "perk: new"]
+body:
+  - type: markdown
+    attributes:
+      value: Fill the table from the provider's own `https://` page. Programs requiring no registered company belong in `SoulCraft-Org/pylon`. No em dashes, no emails, no `cs_*` fields.
+  - type: input
+    id: program_provider
+    attributes:
+      label: Program and Provider
+      placeholder: "Example: Acme Startup Credits (Acme Cloud)"
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - cloud-gpu
+        - ai-inference
+        - dev-tools
+        - analytics
+        - finance-legal
+        - design-productivity
+        - security
+        - other
+    validations:
+      required: true
+  - type: dropdown
+    id: bucket
+    attributes:
+      label: Bucket
+      options:
+        - incorporated
+        - funded_or_partner
+    validations:
+      required: true
+  - type: textarea
+    id: facts
+    attributes:
+      label: Verified Facts Table
+      description: Fill every value from the first-party source page. Leave unknown amounts blank or null.
+      value: |
+        | Field | Value |
+        | --- | --- |
+        | `credit_first` (USD or null) | |
+        | `credit_max` (USD or null) | |
+        | `covers` (`cpu`, `gpu`, `inference`, `other`) | |
+        | `funding_rule` | |
+        | `max_age_years` (or null) | |
+        | `term` | |
+        | `traps.card_required` (`true`, `false`, `null`) | |
+        | `traps.overage` (`bills`, `stops`, `unknown`) | |
+        | `traps.trains_on_data` (`true`, `false`, `null`) | |
+        | `link` (first-party `https://` apply URL) | |
+        | `source` (first-party `https://` facts URL) | |
+        | `checked` (`YYYY-MM-DD`) | |
+    validations:
+      required: true
+  - type: textarea
+    id: apply_steps
+    attributes:
+      label: Apply Steps (2 to 5 steps, under 25 words each)
+      placeholder: |
+        1. Create an account on the provider page with a company email.
+        2. Submit the startup application form with your website.
+    validations:
+      required: true

@@ -22,11 +22,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CATALOG = os.path.join(HERE, "programs.json")
 
 TOP_KEYS = ("version", "about", "checked", "buckets", "rows")
-ROW_FIELDS = ("id", "program", "provider", "bucket", "credit_first", "credit_first_computed", "credit_max",
-              "credit_max_computed", "amount_note", "covers", "requirements", "max_age_years", "funding_rule",
-              "term", "traps", "link", "source", "checked", "apply_steps")
+ROW_FIELDS = ("id", "program", "provider", "bucket", "category", "credit_first", "credit_first_computed",
+              "credit_max", "credit_max_computed", "amount_note", "covers", "requirements", "max_age_years",
+              "funding_rule", "term", "traps", "link", "source", "checked", "apply_steps")
 TRAP_FIELDS = ("card_required", "expiry", "overage", "trains_on_data", "other")
 BUCKETS = ("incorporated", "funded_or_partner")
+CATEGORIES = ("cloud-gpu", "ai-inference", "dev-tools", "analytics", "finance-legal", "design-productivity",
+              "security", "other")
 COVERS = {"cpu", "gpu", "inference", "other"}
 OVERAGE = {"bills", "stops", "unknown", None}
 ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
@@ -90,6 +92,8 @@ def check_row(row, where):
             out.append(f"{where}: {k} is not text")
     if row.get("bucket") not in BUCKETS:
         out.append(f"{where}: bucket {row.get('bucket')!r} is not one of {list(BUCKETS)}")
+    if row.get("category") not in CATEGORIES:
+        out.append(f"{where}: category {row.get('category')!r} is not one of {list(CATEGORIES)}")
     for k in ("credit_first", "credit_max"):
         if not is_money(row.get(k)):
             out.append(f"{where}: {k} is not a USD number or null")
@@ -228,11 +232,12 @@ def run(path, fix=False):
 
 
 def self_test():
-    good = {"id": "p1", "program": "Credits", "provider": "Acme", "bucket": "incorporated", "credit_first": 1000,
-            "credit_first_computed": False, "credit_max": 5000, "credit_max_computed": False, "amount_note": "n",
-            "covers": ["gpu"], "requirements": ["a company"], "max_age_years": 10, "funding_rule": "none",
-            "term": "12 months", "traps": {"card_required": True, "expiry": "12 months", "overage": "bills",
-                                           "trains_on_data": None, "other": []},
+    good = {"id": "p1", "program": "Credits", "provider": "Acme", "bucket": "incorporated", "category": "cloud-gpu",
+            "credit_first": 1000, "credit_first_computed": False, "credit_max": 5000, "credit_max_computed": False,
+            "amount_note": "n", "covers": ["gpu"], "requirements": ["a company"], "max_age_years": 10,
+            "funding_rule": "none", "term": "12 months",
+            "traps": {"card_required": True, "expiry": "12 months", "overage": "bills",
+                      "trains_on_data": None, "other": []},
             "link": "https://acme.example/apply", "source": "https://acme.example/startups", "checked": "2026-11-12",
             "apply_steps": ["Open the apply page.", "Submit the form."]}
 
@@ -260,6 +265,8 @@ def self_test():
         ("a private top-level key is refused", env([good], cs_summary="x"), True),
         ("a missing field is refused", env([without("apply_steps")]), True),
         ("a bad bucket fails", env([v(bucket="seed")]), True),
+        ("a bad category fails", env([v(category="hardware")]), True),
+        ("a missing category fails", env([without("category")]), True),
         ("a no_incorporation row fails: those live in SoulCraft-Org/pylon", env([v(bucket="no_incorporation")]), True),
         ("a string amount fails", env([v(credit_max="$5,000")]), True),
         ("a first amount above the max fails", env([v(credit_first=9000)]), True),
