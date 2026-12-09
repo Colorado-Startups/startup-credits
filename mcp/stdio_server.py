@@ -135,7 +135,7 @@ TOOLS = [
                 "ids": {"type": "array", "items": {"type": "string"}},
                 "category": {"type": "string", "enum": list(CATEGORIES)},
                 "covers": {"type": "string", "enum": list(COVERS)},
-                "limit": {"type": "integer", "minimum": 1, "maximum": 20},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 25},
             },
         },
         "annotations": {
@@ -343,34 +343,39 @@ def tool_search_perks(args, catalog):
     }
 
 
+MAX_RESULTS = 25
+
+
 def tool_compare_credits(args, catalog):
     ids = args.get("ids") or []
     category = args.get("category")
     covers = args.get("covers")
-    limit = args.get("limit", 10)
+    limit = args.get("limit")
     rows = list(catalog["rows"])
 
     if ids:
         by_id = {r["id"]: r for r in rows}
-        selected = [by_id[i] for i in ids if i in by_id]
+        matched = [by_id[i] for i in ids if i in by_id]
         missing = [i for i in ids if i not in by_id]
-        if not selected:
+        if not matched:
             raise ValueError(f"none of the requested program ids exist: {missing}")
+        default_limit = min(len(matched), MAX_RESULTS)
     else:
-        selected = [
+        matched = [
             r
             for r in rows
             if (not category or r.get("category") == category)
             and (not covers or covers in (r.get("covers") or []))
         ]
-        selected.sort(key=lambda r: (-(r.get("credit_max") or 0), r["provider"].lower()))
+        matched.sort(key=lambda r: (-(r.get("credit_max") or 0), r["provider"].lower()))
         missing = []
+        default_limit = 10
 
-    if isinstance(limit, int) and limit > 0:
-        selected = selected[:limit]
+    effective_limit = min(limit, MAX_RESULTS) if isinstance(limit, int) and limit > 0 else default_limit
+    shown = matched[:effective_limit]
 
     comparisons = []
-    for r in selected:
+    for r in shown:
         item = _row_summary(r)
         item["requirements"] = r.get("requirements") or []
         item["traps_summary"] = {
@@ -385,6 +390,8 @@ def tool_compare_credits(args, catalog):
         "agent": DISCLOSURE,
         "catalog_checked": catalog.get("checked"),
         "count": len(comparisons),
+        "total_matched": len(matched),
+        "truncated": len(matched) > len(shown),
         "programs": comparisons,
     }
     if missing:
@@ -601,6 +608,7 @@ def serve_stream(in_stream, out_stream, catalog):
 
 def self_test():
     catalog = load_catalog()
+    eleven_ids = [r["id"] for r in catalog["rows"][:11]]
     transcript = "\n".join([
         json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-03-26"}}),
         json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}),
@@ -707,6 +715,18 @@ def self_test():
                 },
             },
         }),
+        json.dumps({
+            "jsonrpc": "2.0",
+            "id": 18,
+            "method": "tools/call",
+            "params": {"name": "compare_credits", "arguments": {"ids": eleven_ids}},
+        }),
+        json.dumps({
+            "jsonrpc": "2.0",
+            "id": 19,
+            "method": "tools/call",
+            "params": {"name": "compare_credits", "arguments": {"ids": eleven_ids, "limit": 5}},
+        }),
         "{not valid json",
     ]) + "\n"
 
@@ -732,6 +752,8 @@ def self_test():
     init_arbitrary = by_id[15]["result"]
     partner_null_by_id = {r["id"]: r for r in by_id[16]["result"]["structuredContent"]["results"]}
     partner_none_by_id = {r["id"]: r for r in by_id[17]["result"]["structuredContent"]["results"]}
+    cmp_11_res = by_id[18]["result"]["structuredContent"]
+    cmp_11_limit5_res = by_id[19]["result"]["structuredContent"]
     parse_err = [r for r in responses if r.get("id") is None]
 
     cases = [
@@ -741,7 +763,7 @@ def self_test():
          init_older["protocolVersion"] == "2024-11-05"),
         ("initialize does not echo arbitrary protocolVersion",
          init_arbitrary["protocolVersion"] == SUPPORTED_PROTOCOLS[0]),
-        ("notifications/initialized emits no response", len(responses) == 18),
+        ("notifications/initialized emits no response", len(responses) == 20),
         ("ping returns empty result", by_id[2]["result"] == {}),
         ("tools/list exposes all 5 Perkus tools",
          tool_names == ["match_perks", "search_perks", "compare_credits", "check_traps", "perk_details"]),
@@ -761,7 +783,19 @@ def self_test():
          and [p["id"] for p in cmp_res["programs"]] == ["aws-activate", "cloudflare-tier3"]
          and all(isinstance(p.get("requirements"), list) and p["requirements"] for p in cmp_res["programs"])),
         ("compare_credits honors limit when explicit ids are passed",
-         cmp_limit_res["count"] == 2 and [p["id"] for p in cmp_limit_res["programs"]] == ["aws-activate", "cloudflare-tier3"]),
+         cmp_limit_res["count"] == 2
+         and cmp_limit_res["total_matched"] == 3
+         and cmp_limit_res["truncated"] is True
+         and [p["id"] for p in cmp_limit_res["programs"]] == ["aws-activate", "cloudflare-tier3"]),
+        ("compare_credits returns all 11 explicit ids without limit",
+         cmp_11_res["count"] == 11
+         and cmp_11_res["total_matched"] == 11
+         and cmp_11_res["truncated"] is False
+         and [p["id"] for p in cmp_11_res["programs"]] == eleven_ids),
+        ("compare_credits truncates 11 explicit ids when limit=5",
+         cmp_11_limit5_res["count"] == 5
+         and cmp_11_limit5_res["total_matched"] == 11
+         and cmp_11_limit5_res["truncated"] is True),
         ("check_traps finds programs that train on data",
          traps_res["total_matches"] >= 1 and all(r["traps"]["trains_on_data"] is True for r in traps_res["results"])),
         ("check_traps reports unknown_ids alongside valid results",
