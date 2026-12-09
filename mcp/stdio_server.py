@@ -80,9 +80,9 @@ TOOLS = [
                     },
                 },
                 "partner": {
-                    "type": "object",
+                    "type": ["object", "null"],
                     "properties": {
-                        "type": {"type": "string", "enum": list(MATCH_MOD.PARTNERS)},
+                        "type": {"type": ["string", "null"], "enum": list(MATCH_MOD.PARTNERS) + [None]},
                         "name": {"type": ["string", "null"]},
                     },
                 },
@@ -227,14 +227,48 @@ def tool_match_perks(args, catalog):
         "partner",
     )
     profile = {k: args[k] for k in profile_keys if k in args}
+    raw_partner = profile.get("partner")
+    partner_unknown = (
+        "partner" not in profile
+        or raw_partner is None
+        or (isinstance(raw_partner, dict) and raw_partner.get("type") is None)
+    )
+    if partner_unknown:
+        # Evaluate unknown partner affiliation as check (not disqualified as "none")
+        eval_profile = dict(profile, partner={"type": "accelerator"})
+    else:
+        eval_profile = profile
+
     year = datetime.date.today().year
-    results = MATCH_MOD.match(catalog, profile, year)
+    results = MATCH_MOD.match(catalog, eval_profile, year)
     by_id = {r["id"]: r for r in catalog["rows"]}
     for item in results:
         row = by_id.get(item["id"])
         if row:
             item["category"] = row.get("category")
             item["bucket"] = row.get("bucket")
+        if partner_unknown and item["verdict"] == "check":
+            updated_reasons = []
+            for reason in item["reasons"]:
+                if "confirm the profile's accelerator" in reason:
+                    if row and row.get("funding_rule") == "VC from a partner network":
+                        updated_reasons.append(
+                            f"needs a partner in {item['provider']}'s network; partner affiliation is unknown "
+                            "(ask founder if they have an accelerator or investor partner)"
+                        )
+                    else:
+                        updated_reasons.append(
+                            f"needs a code from a partner in {item['provider']}'s network; partner affiliation is "
+                            "unknown (ask founder if they have an accelerator or investor code)"
+                        )
+                elif "confirm the profile's counts" in reason:
+                    updated_reasons.append(
+                        "needs outside funding or a partner; partner affiliation is unknown "
+                        "(ask founder if they have an accelerator or investor)"
+                    )
+                else:
+                    updated_reasons.append(reason)
+            item["reasons"] = updated_reasons
     if args.get("category"):
         results = [r for r in results if r.get("category") == args["category"]]
     if args.get("verdict"):
@@ -338,6 +372,7 @@ def tool_compare_credits(args, catalog):
     comparisons = []
     for r in selected:
         item = _row_summary(r)
+        item["requirements"] = r.get("requirements") or []
         item["traps_summary"] = {
             "card_required": r["traps"]["card_required"],
             "overage": r["traps"]["overage"],
@@ -642,6 +677,36 @@ def self_test():
         }),
         json.dumps({"jsonrpc": "2.0", "id": 14, "method": "initialize", "params": {"protocolVersion": "2024-11-05"}}),
         json.dumps({"jsonrpc": "2.0", "id": 15, "method": "initialize", "params": {"protocolVersion": "9999-01-01"}}),
+        json.dumps({
+            "jsonrpc": "2.0",
+            "id": 16,
+            "method": "tools/call",
+            "params": {
+                "name": "match_perks",
+                "arguments": {
+                    "incorporated": True,
+                    "stage": "pre-seed",
+                    "funding_usd": 0,
+                    "founded_year": 2025,
+                    "partner": None,
+                },
+            },
+        }),
+        json.dumps({
+            "jsonrpc": "2.0",
+            "id": 17,
+            "method": "tools/call",
+            "params": {
+                "name": "match_perks",
+                "arguments": {
+                    "incorporated": True,
+                    "stage": "pre-seed",
+                    "funding_usd": 0,
+                    "founded_year": 2025,
+                    "partner": {"type": "none"},
+                },
+            },
+        }),
         "{not valid json",
     ]) + "\n"
 
@@ -665,6 +730,8 @@ def self_test():
     traps_partial_res = by_id[13]["result"]["structuredContent"]
     init_older = by_id[14]["result"]
     init_arbitrary = by_id[15]["result"]
+    partner_null_by_id = {r["id"]: r for r in by_id[16]["result"]["structuredContent"]["results"]}
+    partner_none_by_id = {r["id"]: r for r in by_id[17]["result"]["structuredContent"]["results"]}
     parse_err = [r for r in responses if r.get("id") is None]
 
     cases = [
@@ -674,7 +741,7 @@ def self_test():
          init_older["protocolVersion"] == "2024-11-05"),
         ("initialize does not echo arbitrary protocolVersion",
          init_arbitrary["protocolVersion"] == SUPPORTED_PROTOCOLS[0]),
-        ("notifications/initialized emits no response", len(responses) == 16),
+        ("notifications/initialized emits no response", len(responses) == 18),
         ("ping returns empty result", by_id[2]["result"] == {}),
         ("tools/list exposes all 5 Perkus tools",
          tool_names == ["match_perks", "search_perks", "compare_credits", "check_traps", "perk_details"]),
@@ -682,10 +749,17 @@ def self_test():
          match_inc["counts"]["yes"] + match_inc["counts"]["check"] > 0),
         ("match_perks includes pylon pointer when not incorporated",
          "SoulCraft-Org/pylon" in match_noinc.get("no_company_note", "")),
+        ("match_perks returns check (not no) for AWS Activate Portfolio when partner is null",
+         partner_null_by_id["aws-activate-portfolio"]["verdict"] == "check"
+         and any("partner affiliation is unknown" in w for w in partner_null_by_id["aws-activate-portfolio"]["reasons"])),
+        ("match_perks returns no for AWS Activate Portfolio when partner.type is explicitly none",
+         partner_none_by_id["aws-activate-portfolio"]["verdict"] == "no"),
         ("search_perks filters by category and query",
          search_res["total_matches"] == 1 and search_res["results"][0]["id"] == "new-anthropic-vc-credits"),
-        ("compare_credits compares requested programs",
-         cmp_res["count"] == 2 and [p["id"] for p in cmp_res["programs"]] == ["aws-activate", "cloudflare-tier3"]),
+        ("compare_credits compares requested programs with requirements",
+         cmp_res["count"] == 2
+         and [p["id"] for p in cmp_res["programs"]] == ["aws-activate", "cloudflare-tier3"]
+         and all(isinstance(p.get("requirements"), list) and p["requirements"] for p in cmp_res["programs"])),
         ("compare_credits honors limit when explicit ids are passed",
          cmp_limit_res["count"] == 2 and [p["id"] for p in cmp_limit_res["programs"]] == ["aws-activate", "cloudflare-tier3"]),
         ("check_traps finds programs that train on data",
