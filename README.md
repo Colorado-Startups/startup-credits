@@ -8,6 +8,25 @@ This repository lists 46 startup credit and discount programs for compute, GPUs,
 
 Credits anyone can get, with no company needed (cloud trials and free tiers), are in [SoulCraft-Org/pylon](https://github.com/SoulCraft-Org/pylon).
 
+## Architecture and workflow
+
+```mermaid
+flowchart LR
+  Catalog["catalog/programs.json (46 programs)"] --> Match["match/match.py (profile in, short list out)"]
+  Profile["Founder profile JSON"] --> Match
+  Match --> Apply["Apply links and 2 to 5 steps (yes, check, or no)"]
+  Catalog --> Guides["guides/free-gpu-credits-for-founders.md"]
+  Checks["catalog/check.py and tools/checks.py"] -.-> Catalog
+```
+
+| Component | Purpose | Key files and commands |
+|---|---|---|
+| `catalog/` | Public catalog of 46 credit programs and schema validator | `catalog/programs.json`, `python3 -I catalog/check.py` |
+| `match/` | Standard-library matcher turning a founder profile into a short list | `python3 -I match/match.py match/examples/colorado-preseed-ai.json` |
+| `guides/` | Founder guide on free GPU credits and avoiding surprise bills | `guides/free-gpu-credits-for-founders.md` |
+| `program/` | Design of the planned Colorado Startups Accelerator Program | `program/DESIGN.md` |
+| `tools/`, `quality/` | Text, JSON, dash, email, and private-field checks plus Quality config | `python3 -I tools/checks.py`, `python3 -I match/match.py --self-test` |
+
 | Step | Do this |
 |---|---|
 | 1. Describe your startup | Copy [`match/examples/colorado-preseed-ai.json`](match/examples/colorado-preseed-ai.json) and set your stage, funding, company and needs. Leave a field `null` when you do not know it |
