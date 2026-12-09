@@ -1,0 +1,748 @@
+{
+ "version": 1,
+ "updated": "2026-11-27",
+ "urls": {
+  "https://aws.amazon.com/startups/contact-us": {
+   "programs": [
+    "new-aws-ai-startups"
+   ],
+   "roles": [
+    "link"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://aws.amazon.com/startups/credits": {
+   "programs": [
+    "aws-activate",
+    "aws-activate-portfolio",
+    "new-aws-ai-startups"
+   ],
+   "roles": [
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://aws.amazon.com/startups/credits/kiro": {
+   "programs": [
+    "kiro-startup"
+   ],
+   "roles": [
+    "link"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://aws.amazon.com/startups/join?destination=/credits/apply": {
+   "programs": [
+    "aws-activate",
+    "aws-activate-portfolio"
+   ],
+   "roles": [
+    "link"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://claude.com/programs/startups": {
+   "programs": [
+    "new-anthropic-vc-credits"
+   ],
+   "roles": [
+    "link",
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://cloud.intel.com/": {
+   "programs": [
+    "intel"
+   ],
+   "roles": [
+    "link"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://cloud.intel.com/docs/how_to_request.html": {
+   "programs": [
+    "intel"
+   ],
+   "roles": [
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://dashboard.stripe.com/register/atlas": {
+   "programs": [
+    "stripe-atlas"
+   ],
+   "roles": [
+    "link"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://discover.vultr.com/startup-program": {
+   "programs": [
+    "vultr-startup"
+   ],
+   "roles": [
+    "link",
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://elevenlabs.io/grants-application": {
+   "programs": [
+    "elevenlabs"
+   ],
+   "roles": [
+    "link"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://elevenlabs.io/startup-grants": {
+   "programs": [
+    "elevenlabs"
+   ],
+   "roles": [
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://fal.ai/startup-program": {
+   "programs": [
+    "fal-startup"
+   ],
+   "roles": [
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://fal.ai/startup-program#apply": {
+   "programs": [
+    "fal-startup"
+   ],
+   "roles": [
+    "link"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://forms.cloud.microsoft/r/zUw2W8LEiY": {
+   "programs": [
+    "cerebras-early-access"
+   ],
+   "roles": [
+    "link"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://github.com/enterprise/startups": {
+   "programs": [
+    "github-startups"
+   ],
+   "roles": [
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://github.com/enterprise/startups/partners?locale=en-US": {
+   "programs": [
+    "github-startups"
+   ],
+   "roles": [
+    "link"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://kiro.dev/startups/": {
+   "programs": [
+    "kiro-startup"
+   ],
+   "roles": [
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://lambda.com/nvidia-inception": {
+   "programs": [
+    "lambda"
+   ],
+   "roles": [
+    "link",
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://learn.microsoft.com/en-us/startups/standard-benefits/unlock-more-benefits": {
+   "programs": [
+    "microsoft",
+    "microsoft-investor-network"
+   ],
+   "roles": [
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://mercury.com/perks": {
+   "programs": [
+    "mercury-perks"
+   ],
+   "roles": [
+    "link",
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://mercury.com/perks/aws": {
+   "programs": [
+    "aws-activate-mercury"
+   ],
+   "roles": [
+    "link",
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://modal.com/startups": {
+   "programs": [
+    "modal-startup"
+   ],
+   "roles": [
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://modal.com/startups#apply": {
+   "programs": [
+    "modal-startup"
+   ],
+   "roles": [
+    "link"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://nebius.com/startups": {
+   "programs": [
+    "nebius"
+   ],
+   "roles": [
+    "link",
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://nvidia.my.site.com/Inception/s/NVIDIA-Inception-for-Startups": {
+   "programs": [
+    "hyperstack-inception"
+   ],
+   "roles": [
+    "link"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://programs.nvidia.com/phoenix/application": {
+   "programs": [
+    "inception"
+   ],
+   "roles": [
+    "link"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://support.stripe.com/questions/stripe-atlas-perks-partners": {
+   "programs": [
+    "stripe-atlas"
+   ],
+   "roles": [
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://tally.so/r/w4kzad": {
+   "programs": [
+    "koyeb-startup"
+   ],
+   "roles": [
+    "link"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://tenki.cloud/startups": {
+   "programs": [
+    "tenki"
+   ],
+   "roles": [
+    "link",
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://us.ovhcloud.com/startup-program/": {
+   "programs": [
+    "ovhcloud"
+   ],
+   "roles": [
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://us.ovhcloud.com/startup-program/#join-our-program": {
+   "programs": [
+    "ovhcloud"
+   ],
+   "roles": [
+    "link"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://vast.ai/startup": {
+   "programs": [
+    "vast"
+   ],
+   "roles": [
+    "link",
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://vercel.com/startups": {
+   "programs": [
+    "vercel-startups"
+   ],
+   "roles": [
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://vercel.com/startups#interest-form": {
+   "programs": [
+    "vercel-startups"
+   ],
+   "roles": [
+    "link"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://www.akamai.com/cloud/start-ups/rise": {
+   "programs": [
+    "akamai-rise"
+   ],
+   "roles": [
+    "link",
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://www.amd.com/en/forms/sign-up/mi-300x-trial-on-tensorwave.html": {
+   "programs": [
+    "tensorwave-trial"
+   ],
+   "roles": [
+    "link",
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://www.amd.com/en/products/accelerators/instinct/eval-request.html": {
+   "programs": [
+    "amd-instinct-eval"
+   ],
+   "roles": [
+    "link",
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://www.assemblyai.com/contact/startup-program": {
+   "programs": [
+    "assemblyai"
+   ],
+   "roles": [
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://www.assemblyai.com/contact/startup-program/apply": {
+   "programs": [
+    "assemblyai"
+   ],
+   "roles": [
+    "link"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://www.autodesk.com/products/fusion-360/startups": {
+   "programs": [
+    "autodesk-fusion-startups"
+   ],
+   "roles": [
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://www.autodesk.com/products/fusion-360/startups-form": {
+   "programs": [
+    "autodesk-fusion-startups"
+   ],
+   "roles": [
+    "link"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://www.baseten.co/talk-to-us/startup-program": {
+   "programs": [
+    "baseten-startup"
+   ],
+   "roles": [
+    "link",
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://www.cerebras.ai/early-access": {
+   "programs": [
+    "cerebras-early-access"
+   ],
+   "roles": [
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://www.cloudflare.com/lp/startups": {
+   "programs": [
+    "cloudflare-tier2-1",
+    "cloudflare-tier3"
+   ],
+   "roles": [
+    "link"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://www.cloudflare.com/startups/": {
+   "programs": [
+    "cloudflare-tier2-1",
+    "cloudflare-tier3"
+   ],
+   "roles": [
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://www.denvr.com/ai-ascend": {
+   "programs": [
+    "denvr-ascend"
+   ],
+   "roles": [
+    "link",
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://www.founderpass.com/partners/aws": {
+   "programs": [
+    "founderpass-aws"
+   ],
+   "roles": [
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://www.founderpass.com/request-aws": {
+   "programs": [
+    "founderpass-aws"
+   ],
+   "roles": [
+    "link"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://www.hyperstack.cloud/inception-program": {
+   "programs": [
+    "hyperstack-inception"
+   ],
+   "roles": [
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://www.jetbrains.com/startups/": {
+   "programs": [
+    "jetbrains-startups"
+   ],
+   "roles": [
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://www.jetbrains.com/startups/#apply-for-startup-program": {
+   "programs": [
+    "jetbrains-startups"
+   ],
+   "roles": [
+    "link"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://www.joinsecret.com/aws-activate": {
+   "programs": [
+    "secret-aws"
+   ],
+   "roles": [
+    "link",
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://www.koyeb.com/blog/koyeb-for-startups-accelerate-with-credits-for-high-performance-infrastructure": {
+   "programs": [
+    "koyeb-startup"
+   ],
+   "roles": [
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://www.microsoft.com/en-us/startups": {
+   "programs": [
+    "microsoft",
+    "microsoft-investor-network"
+   ],
+   "roles": [
+    "link"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://www.mongodb.com/solutions/startups": {
+   "programs": [
+    "mongodb-startups"
+   ],
+   "roles": [
+    "link",
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://www.notion.com/startups": {
+   "programs": [
+    "notion-startups"
+   ],
+   "roles": [
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://www.notion.com/startups-apply": {
+   "programs": [
+    "notion-startups"
+   ],
+   "roles": [
+    "link"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://www.nvidia.com/en-us/startups/": {
+   "programs": [
+    "inception"
+   ],
+   "roles": [
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://www.oracle.com/uk/artificial-intelligence/startup-growth-engine/": {
+   "programs": [
+    "oracle-growth-engine"
+   ],
+   "roles": [
+    "link"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://www.oracle.com/uk/artificial-intelligence/startup-growth-engine/terms/": {
+   "programs": [
+    "oracle-growth-engine"
+   ],
+   "roles": [
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://www.runpod.io/startup-program": {
+   "programs": [
+    "runpod-startup"
+   ],
+   "roles": [
+    "link",
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://www.scaleway.com/en/scaleway-startup-program-for-nvidia-inception-members/": {
+   "programs": [
+    "scaleway-inception"
+   ],
+   "roles": [
+    "link",
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://www.scaleway.com/en/startup-program/early-stage-program/": {
+   "programs": [
+    "new-scaleway-early-stage"
+   ],
+   "roles": [
+    "link",
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://www.scaleway.com/en/startup-program/founders-program/": {
+   "programs": [
+    "scaleway-founders"
+   ],
+   "roles": [
+    "link",
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  },
+  "https://www.together.ai/startup-accelerator": {
+   "programs": [
+    "together"
+   ],
+   "roles": [
+    "link",
+    "source"
+   ],
+   "status": null,
+   "sha256": null,
+   "checked": null
+  }
+ }
+}

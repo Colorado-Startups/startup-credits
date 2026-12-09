@@ -1,0 +1,52 @@
+name: Bug
+description: Something is broken in the catalog checks, matcher, scripts, MCP server, or CI.
+type: Bug
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Fill the table. Numbers and paths, not prose.
+  - type: textarea
+    id: table
+    attributes:
+      label: Table
+      description: One row per fact.
+      value: |
+        | Item | Value |
+        | --- | --- |
+        | Broke | |
+        | Expected | |
+        | Where | URL, or path:line |
+        | Seen on | date, commit |
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - catalog
+        - matcher
+        - mcp
+        - scripts
+        - documentation
+        - ci
+        - security
+    validations:
+      required: true
+  - type: input
+    id: cause
+    attributes:
+      label: Caused by
+      description: If a merged PR caused it, add its number after the #.
+      value: "Regressed-by: #"
+    validations:
+      required: false
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Command output or screenshot.
+      render: shell
+    validations:
+      required: false

@@ -1,0 +1,15 @@
+{
+  "name": "perkus",
+  "description": "Perkus, an AI agent run by Colorado Startups, for searching and matching startup credits and perks.",
+  "owner": {
+    "name": "Colorado Startups",
+    "url": "https://coloradostartups.org"
+  },
+  "plugins": [
+    {
+      "name": "perkus",
+      "source": "./plugins/perkus",
+      "description": "Perkus is an AI agent run by Colorado Startups. Read-only Startup Perks and Credits catalog, matcher MCP, and skill."
+    }
+  ]
+}

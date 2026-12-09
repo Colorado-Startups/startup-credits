@@ -14,6 +14,7 @@
 | `id` | A slug, unique |
 | `program`, `provider` | The names the provider's page uses |
 | `bucket` | `incorporated` (needs a registered company) or `funded_or_partner` (needs outside funding, an investor or accelerator code, or an invitation) |
+| `category` | `cloud-gpu`, `ai-inference`, `dev-tools`, `analytics`, `finance-legal`, `design-productivity`, `security`, or `other` |
 | `credit_first`, `credit_max` | US dollars at sign-up and at most, or `null` when the page states none. A `_computed` flag is `true` when the number is added up here, and then `amount_note` says "(computed here)" |
 | `amount_note` | The amount in the page's terms |
 | `covers` | What the credits pay for: `cpu`, `gpu`, `inference`, `other` |

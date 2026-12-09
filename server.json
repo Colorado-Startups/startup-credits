@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Colorado-Startups/perkus",
+  "title": "Perkus by Colorado Startups",
+  "description": "Read-only Startup Perks and Credits catalog and matcher MCP by Colorado Startups (AI agent).",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/Colorado-Startups/startup-credits",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://coloradostartups.org/mcp/perkus"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "perkus",
+  "displayName": "Perkus by Colorado Startups",
+  "version": "1.0.0",
+  "description": "Perkus is an AI agent run by Colorado Startups. Read-only MCP server and skill for matching startup credits and perks.",
+  "author": {
+    "name": "Colorado Startups",
+    "url": "https://coloradostartups.org"
+  },
+  "homepage": "https://coloradostartups.org/guides/startup-credits/",
+  "repository": "https://github.com/Colorado-Startups/startup-credits",
+  "license": "CC0-1.0",
+  "privacyPolicyUrl": "https://coloradostartups.org/privacy/",
+  "supportUrl": "https://github.com/Colorado-Startups/startup-credits/issues",
+  "keywords": [
+    "perkus",
+    "startup-credits",
+    "startup-perks",
+    "gpu-credits",
+    "cloud-credits",
+    "mcp"
+  ]
+}
