@@ -11,7 +11,7 @@ Exit 0: completed (fail-open). Exit 2: bad arguments or unreadable catalog.
 """
 import datetime
 import hashlib
-import html
+from html.parser import HTMLParser
 import http.server
 import json
 import os
@@ -27,11 +27,32 @@ CATALOG = os.path.join(ROOT, "catalog", "programs.json")
 HASHES_FILE = os.path.join(ROOT, "catalog", "freshness-hashes.json")
 
 USER_AGENT = "ColoradoStartups-FreshnessCheck/1.0 (+https://github.com/Colorado-Startups/startup-credits)"
-SCRIPT_RE = re.compile(r"<script\b[^>]*>.*?</script>", re.I | re.S)
-STYLE_RE = re.compile(r"<style\b[^>]*>.*?</style>", re.I | re.S)
-COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
-TAG_RE = re.compile(r"<[^>]+>")
+SKIP_TAGS = frozenset({"script", "style", "noscript"})
 SPACE_RE = re.compile(r"\s+")
+
+
+class _VisibleTextExtractor(HTMLParser):
+    """Extract visible text while skipping script, style, and noscript elements."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self._skip_depth = 0
+        self._chunks = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() in SKIP_TAGS:
+            self._skip_depth += 1
+
+    def handle_endtag(self, tag):
+        if tag.lower() in SKIP_TAGS and self._skip_depth > 0:
+            self._skip_depth -= 1
+
+    def handle_data(self, data):
+        if self._skip_depth == 0:
+            self._chunks.append(data)
+
+    def get_text(self):
+        return SPACE_RE.sub(" ", " ".join(self._chunks)).strip()
 
 
 class FreshnessError(Exception):
@@ -53,13 +74,11 @@ def load_json(path, required=True):
 def normalize_content(raw_bytes):
     """Normalize HTML or text bytes and return lowercase SHA-256 hex digest."""
     text = raw_bytes.decode("utf-8", errors="replace")
-    text = SCRIPT_RE.sub(" ", text)
-    text = STYLE_RE.sub(" ", text)
-    text = COMMENT_RE.sub(" ", text)
-    text = TAG_RE.sub(" ", text)
-    text = html.unescape(text)
-    text = SPACE_RE.sub(" ", text).strip()
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+    parser = _VisibleTextExtractor()
+    parser.feed(text)
+    parser.close()
+    normalized = parser.get_text()
+    return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
 
 
 def collect_urls(catalog):
@@ -293,8 +312,16 @@ def self_test():
 
         dry_res, dry_sum, _ = check_urls(catalog, hashes, dry_run=True, checked_date="2026-11-27")
 
+        # Verify </script > with whitespace, <style>, and <noscript> are skipped via HTMLParser
+        script_ws_hash = normalize_content(
+            b"<html><head><script>var a=1;</script ><style>p{color:red}</style>"
+            b"<noscript>Enable JS</noscript></head><body><h1>Acme</h1></body></html>"
+        )
+        plain_hash = normalize_content(b"<html><body><h1>Acme</h1></body></html>")
+
         cases = [
             ("script/whitespace changes normalize to same sha256", by_url[f"{base}/ok"]["state"] == "unchanged"),
+            ("script end tag with whitespace </script >, style, and noscript skipped", script_ws_hash == plain_hash),
             ("content change detected against baseline", by_url[f"{base}/changed"]["state"] == "changed"),
             ("new URL marked as baseline on 200", by_url[f"{base}/new"]["state"] == "broken"),
             ("404 marked as broken", by_url[f"{base}/missing"]["state"] == "broken" and by_url[f"{base}/missing"]["status"] == 404),
