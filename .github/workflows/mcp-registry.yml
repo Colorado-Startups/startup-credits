@@ -56,10 +56,28 @@ jobs:
       - name: Validate server.json
         run: ./mcp-publisher validate
 
-      - name: Log in with GitHub OIDC
+      - name: Probe remote MCP endpoint
+        id: probe
         if: github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          set -euo pipefail
+          code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            --max-time 15 \
+            -X POST \
+            -H 'Content-Type: application/json' \
+            -H 'Accept: application/json, text/event-stream' \
+            -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"mcp-registry-probe","version":"1.0.0"}}}' \
+            https://coloradostartups.org/mcp/perkus || echo "000")"
+          echo "http_code=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" != "200" ]; then
+            echo "::notice::Remote endpoint https://coloradostartups.org/mcp/perkus returned HTTP $code; skipping MCP Registry publish until it is live."
+          fi
+
+      - name: Log in with GitHub OIDC
+        if: github.ref == 'refs/heads/main' && steps.probe.outputs.http_code == '200'
         run: ./mcp-publisher login github-oidc
 
       - name: Publish to the MCP Registry
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.probe.outputs.http_code == '200'
         run: ./mcp-publisher publish

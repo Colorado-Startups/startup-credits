@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
 """Check every source and link URL in catalog/programs.json for HTTP status and content hash changes.
 
-  python3 -I scripts/freshness.py              live check against catalog/freshness-hashes.json (fail-open)
-  python3 -I scripts/freshness.py --update     live check and update catalog/freshness-hashes.json
-  python3 -I scripts/freshness.py --dry-run    inspect catalog URLs and baseline with no network calls
-  python3 -I scripts/freshness.py --self-test  run local HTTP server tests; writes no repo files
+  python3 -I scripts/freshness.py                      live check against catalog/freshness-hashes.json (fail-open)
+  python3 -I scripts/freshness.py --update             live check and update state file
+  python3 -I scripts/freshness.py --dry-run            inspect catalog URLs and baseline with no network calls
+  python3 -I scripts/freshness.py --state-file PATH    override state file path (default catalog/freshness-hashes.json)
+  python3 -I scripts/freshness.py --self-test          run local HTTP server tests; writes no repo files
 
 Stdlib only. Zero secrets. Fail-open on network or HTTP errors, printing a Markdown summary table.
 Exit 0: completed (fail-open). Exit 2: bad arguments or unreadable catalog.
 """
+import argparse
 import datetime
 import hashlib
 from html.parser import HTMLParser
+import http.client
 import http.server
 import json
 import os
@@ -27,6 +30,7 @@ CATALOG = os.path.join(ROOT, "catalog", "programs.json")
 HASHES_FILE = os.path.join(ROOT, "catalog", "freshness-hashes.json")
 
 USER_AGENT = "ColoradoStartups-FreshnessCheck/1.0 (+https://github.com/Colorado-Startups/startup-credits)"
+MAX_BODY_BYTES = 2_000_000
 SKIP_TAGS = frozenset({"script", "style", "noscript"})
 SPACE_RE = re.compile(r"\s+")
 
@@ -105,11 +109,13 @@ def fetch_url(url, timeout=15):
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             status = resp.getcode() or 200
-            body = resp.read(2_000_000)
+            body = resp.read(MAX_BODY_BYTES)
+            if len(body) < MAX_BODY_BYTES and resp.length:
+                raise http.client.IncompleteRead(body, resp.length)
             return status, normalize_content(body), "ok"
     except urllib.error.HTTPError as e:
         return e.code, None, f"HTTP {e.code}"
-    except (urllib.error.URLError, TimeoutError, OSError, ValueError) as e:
+    except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError, ValueError) as e:
         reason = getattr(e, "reason", e)
         msg = str(reason).replace("|", "/").replace("\n", " ").strip()[:80]
         return None, None, f"error: {msg}"
@@ -252,6 +258,8 @@ def render_markdown(results, summary, checked_date, dry_run=False):
 
 def self_test():
     class Handler(http.server.BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
         def do_GET(self):
             if self.path == "/ok":
                 body = (
@@ -260,16 +268,34 @@ def self_test():
                 )
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html")
+                self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
                 self.wfile.write(body)
             elif self.path == "/changed":
                 body = b"<html><body><h1>New Terms</h1><p>$2,000 credits</p></body></html>"
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            elif self.path == "/truncated":
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html")
+                self.send_header("Transfer-Encoding", "chunked")
+                self.end_headers()
+                self.wfile.write(b"a\r\nhello")
+                self.wfile.flush()
+                self.close_connection = True
+            elif self.path == "/z-after-truncated":
+                body = b"<html><body><h1>Still Scanning</h1></body></html>"
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html")
+                self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
                 self.wfile.write(body)
             else:
                 self.send_response(404)
+                self.send_header("Content-Length", "0")
                 self.end_headers()
 
         def log_message(self, format, *args):
@@ -335,6 +361,35 @@ def self_test():
         res2, _, _ = check_urls(cat2, {"version": 1, "urls": {}}, checked_date="2026-11-27")
         cases.append(("200 URL without baseline marked as baseline", res2[0]["state"] == "baseline"))
 
+        # Verify truncated HTTP response (IncompleteRead) fails open as broken and keeps scanning
+        cat3 = {
+            "rows": [
+                {"id": "p-trunc", "link": f"{base}/truncated", "source": f"{base}/z-after-truncated"},
+            ]
+        }
+        res3, sum3, _ = check_urls(cat3, {"version": 1, "urls": {}}, checked_date="2026-11-27")
+        by_url3 = {r["url"]: r for r in res3}
+        cases.append((
+            "truncated response marks broken and continues scanning remaining URLs",
+            by_url3[f"{base}/truncated"]["state"] == "broken"
+            and by_url3[f"{base}/z-after-truncated"]["state"] == "baseline"
+            and sum3["broken"] == 1
+            and sum3["baseline"] == 1,
+        ))
+
+        # Verify --state-file writes and reads custom baseline file
+        with tempfile.TemporaryDirectory() as d:
+            custom_state = os.path.join(d, "sub", "hashes.json")
+            ns = parse_args(["--update", "--state-file", custom_state])
+            cases.append(("--state-file flag parsed cleanly", ns.update and ns.state_file == custom_state))
+            _, _, doc3 = check_urls(cat2, load_json(custom_state, required=False), checked_date="2026-11-27")
+            save_json(custom_state, doc3)
+            loaded = load_json(custom_state)
+            cases.append((
+                "custom state file persists updated baseline",
+                loaded["urls"][f"{base}/ok"]["status"] == 200,
+            ))
+
         bad = 0
         for name, ok in cases:
             bad += not ok
@@ -346,34 +401,59 @@ def self_test():
         server.server_close()
 
 
-def main(argv):
-    args = argv[1:]
+def save_json(path, doc):
+    parent = os.path.dirname(os.path.abspath(path))
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(doc, f, indent=1, ensure_ascii=False)
+        f.write("\n")
+
+
+def parse_args(argv):
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--init-baseline", action="store_true")
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--update", action="store_true")
+    parser.add_argument("--state-file", default=HASHES_FILE)
     try:
-        if args == ["--self-test"]:
+        ns, extra = parser.parse_known_args(argv)
+    except SystemExit:
+        return None
+    if extra:
+        return None
+    modes = sum(bool(x) for x in (ns.self_test, ns.init_baseline, ns.dry_run, ns.update))
+    if modes > 1:
+        return None
+    if ns.self_test and ns.state_file != HASHES_FILE:
+        return None
+    return ns
+
+
+def main(argv):
+    ns = parse_args(argv[1:])
+    if ns is None:
+        print(__doc__.split("\n\n")[1])
+        return 2
+    try:
+        if ns.self_test:
             return self_test()
-        if args == ["--init-baseline"]:
+        if ns.init_baseline:
             catalog = load_json(CATALOG)
             checked_date = catalog.get("checked") or datetime.date.today().isoformat()
             doc = build_baseline_doc(collect_urls(catalog), checked_date)
-            with open(HASHES_FILE, "w", encoding="utf-8") as f:
-                json.dump(doc, f, indent=1, ensure_ascii=False)
-                f.write("\n")
-            print(f"freshness: wrote baseline for {len(doc['urls'])} URLs to {os.path.relpath(HASHES_FILE, ROOT)}")
+            save_json(ns.state_file, doc)
+            rel = os.path.relpath(ns.state_file, ROOT) if os.path.isabs(ns.state_file) else ns.state_file
+            print(f"freshness: wrote baseline for {len(doc['urls'])} URLs to {rel}")
             return 0
-        if args not in ([], ["--dry-run"], ["--update"]):
-            print(__doc__.split("\n\n")[1])
-            return 2
-        dry_run = args == ["--dry-run"]
-        update = args == ["--update"]
         catalog = load_json(CATALOG)
-        hashes_doc = load_json(HASHES_FILE, required=False)
+        hashes_doc = load_json(ns.state_file, required=False)
         today = datetime.date.today().isoformat()
-        results, summary, new_doc = check_urls(catalog, hashes_doc, dry_run=dry_run, checked_date=today)
-        if update and not dry_run:
-            with open(HASHES_FILE, "w", encoding="utf-8") as f:
-                json.dump(new_doc, f, indent=1, ensure_ascii=False)
-                f.write("\n")
-        print(render_markdown(results, summary, today, dry_run=dry_run), end="")
+        results, summary, new_doc = check_urls(catalog, hashes_doc, dry_run=ns.dry_run, checked_date=today)
+        if ns.update and not ns.dry_run:
+            save_json(ns.state_file, new_doc)
+        print(render_markdown(results, summary, today, dry_run=ns.dry_run), end="")
         return 0
     except FreshnessError as e:
         print(f"freshness: {e}")

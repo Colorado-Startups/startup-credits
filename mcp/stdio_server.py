@@ -330,9 +330,10 @@ def tool_compare_credits(args, catalog):
             and (not covers or covers in (r.get("covers") or []))
         ]
         selected.sort(key=lambda r: (-(r.get("credit_max") or 0), r["provider"].lower()))
-        if isinstance(limit, int) and limit > 0:
-            selected = selected[:limit]
         missing = []
+
+    if isinstance(limit, int) and limit > 0:
+        selected = selected[:limit]
 
     comparisons = []
     for r in selected:
@@ -359,10 +360,12 @@ def tool_compare_credits(args, catalog):
 def tool_check_traps(args, catalog):
     ids = args.get("ids") or []
     by_id = {r["id"]: r for r in catalog["rows"]}
+    unknown_ids = []
     if ids:
         rows = [by_id[i] for i in ids if i in by_id]
+        unknown_ids = [i for i in ids if i not in by_id]
         if not rows:
-            raise ValueError(f"unknown program id(s): {ids}")
+            raise ValueError(f"unknown program id(s): {unknown_ids}")
     else:
         rows = list(catalog["rows"])
 
@@ -391,12 +394,15 @@ def tool_check_traps(args, catalog):
     total_matches = len(out)
     if isinstance(limit, int) and limit > 0:
         out = out[:limit]
-    return {
+    payload = {
         "agent": DISCLOSURE,
         "catalog_checked": catalog.get("checked"),
         "total_matches": total_matches,
         "results": out,
     }
+    if unknown_ids:
+        payload["unknown_ids"] = unknown_ids
+    return payload
 
 
 def tool_perk_details(args, catalog):
@@ -455,7 +461,7 @@ def handle_request(req, catalog):
 
     if method == "initialize":
         client_ver = params.get("protocolVersion") if isinstance(params, dict) else None
-        proto = client_ver if client_ver in SUPPORTED_PROTOCOLS else SUPPORTED_PROTOCOLS[0]
+        proto = client_ver if isinstance(client_ver, str) and client_ver in SUPPORTED_PROTOCOLS else SUPPORTED_PROTOCOLS[0]
         return {
             "jsonrpc": "2.0",
             "id": req_id,
@@ -619,6 +625,23 @@ def self_test():
             "params": {"name": "perk_details", "arguments": {"id": "does-not-exist"}},
         }),
         json.dumps({"jsonrpc": "2.0", "id": 11, "method": "unknown/method"}),
+        json.dumps({
+            "jsonrpc": "2.0",
+            "id": 12,
+            "method": "tools/call",
+            "params": {
+                "name": "compare_credits",
+                "arguments": {"ids": ["aws-activate", "cloudflare-tier3", "runpod-startup"], "limit": 2},
+            },
+        }),
+        json.dumps({
+            "jsonrpc": "2.0",
+            "id": 13,
+            "method": "tools/call",
+            "params": {"name": "check_traps", "arguments": {"ids": ["elevenlabs", "nope-id"]}},
+        }),
+        json.dumps({"jsonrpc": "2.0", "id": 14, "method": "initialize", "params": {"protocolVersion": "2024-11-05"}}),
+        json.dumps({"jsonrpc": "2.0", "id": 15, "method": "initialize", "params": {"protocolVersion": "9999-01-01"}}),
         "{not valid json",
     ]) + "\n"
 
@@ -638,12 +661,20 @@ def self_test():
     detail_res = by_id[9]["result"]["structuredContent"]
     bad_detail = by_id[10]["result"]
     unknown_method = by_id[11]
+    cmp_limit_res = by_id[12]["result"]["structuredContent"]
+    traps_partial_res = by_id[13]["result"]["structuredContent"]
+    init_older = by_id[14]["result"]
+    init_arbitrary = by_id[15]["result"]
     parse_err = [r for r in responses if r.get("id") is None]
 
     cases = [
         ("initialize returns serverInfo and AI agent disclosure",
          init_res["serverInfo"]["name"] == "perkus" and "AI agent" in init_res["instructions"]),
-        ("notifications/initialized emits no response", len(responses) == 12),
+        ("initialize negotiates supported older protocolVersion",
+         init_older["protocolVersion"] == "2024-11-05"),
+        ("initialize does not echo arbitrary protocolVersion",
+         init_arbitrary["protocolVersion"] == SUPPORTED_PROTOCOLS[0]),
+        ("notifications/initialized emits no response", len(responses) == 16),
         ("ping returns empty result", by_id[2]["result"] == {}),
         ("tools/list exposes all 5 Perkus tools",
          tool_names == ["match_perks", "search_perks", "compare_credits", "check_traps", "perk_details"]),
@@ -655,8 +686,14 @@ def self_test():
          search_res["total_matches"] == 1 and search_res["results"][0]["id"] == "new-anthropic-vc-credits"),
         ("compare_credits compares requested programs",
          cmp_res["count"] == 2 and [p["id"] for p in cmp_res["programs"]] == ["aws-activate", "cloudflare-tier3"]),
+        ("compare_credits honors limit when explicit ids are passed",
+         cmp_limit_res["count"] == 2 and [p["id"] for p in cmp_limit_res["programs"]] == ["aws-activate", "cloudflare-tier3"]),
         ("check_traps finds programs that train on data",
          traps_res["total_matches"] >= 1 and all(r["traps"]["trains_on_data"] is True for r in traps_res["results"])),
+        ("check_traps reports unknown_ids alongside valid results",
+         traps_partial_res["total_matches"] == 1
+         and traps_partial_res["results"][0]["id"] == "elevenlabs"
+         and traps_partial_res.get("unknown_ids") == ["nope-id"]),
         ("perk_details returns full record with apply_steps",
          detail_res["perk"]["id"] == "aws-activate" and len(detail_res["perk"]["apply_steps"]) >= 2),
         ("perk_details sets isError on unknown id", bad_detail["isError"] is True),
