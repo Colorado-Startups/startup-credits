@@ -305,7 +305,8 @@ export function checkDoc(doc: unknown, text: string | null = null): string[] {
 export function loadCatalog(filePath: string): { doc: Record<string, unknown> | null; text: string } {
   let text: string;
   try {
-    text = fs.readFileSync(filePath, 'utf8');
+    const raw = fs.readFileSync(filePath);
+    text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(raw);
   } catch (err) {
     const code = (err as NodeJS.ErrnoException).code;
     if (code === 'ENOENT') throw new CannotCheck(`${filePath} is missing`);

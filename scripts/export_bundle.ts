@@ -121,7 +121,7 @@ export function validatePerk(row: unknown, index: number): string[] {
   const out: string[] = [];
   const rowKeys = Object.keys(row);
   const extra = rowKeys.filter((k) => !(OPEN_FIELDS as readonly string[]).includes(k)).sort();
-  const missing = OPEN_FIELDS.filter((k) => !(k in row)).sort();
+  const missing = OPEN_FIELDS.filter((k) => !(k in row) || row[k] === undefined).sort();
   if (extra.length) out.push(`${where}: unexpected fields ${JSON.stringify(extra)}`);
   if (missing.length) out.push(`${where}: missing fields ${JSON.stringify(missing)}`);
 
@@ -182,7 +182,7 @@ export function buildBundle(catalog: Record<string, unknown>): Record<string, un
   });
   return rawRows.map((r) => {
     const item: Record<string, unknown> = {};
-    for (const k of OPEN_FIELDS) item[k] = r[k];
+    for (const k of OPEN_FIELDS) item[k] = r[k] === undefined ? null : r[k];
     return item;
   });
 }

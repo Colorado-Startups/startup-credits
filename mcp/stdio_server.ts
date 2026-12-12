@@ -290,7 +290,7 @@ export function toolSearchPerks(args: Record<string, unknown>, catalog: Record<s
     if (category && r.category !== category) continue;
     if (bucket && r.bucket !== bucket) continue;
     const rowCovers = Array.isArray(r.covers) ? (r.covers as string[]) : [];
-    if (covers && !covers.some((c) => rowCovers.includes(c))) continue;
+    if (covers && covers.length > 0 && !covers.some((c) => rowCovers.includes(c))) continue;
     if (fundingRule && r.funding_rule !== fundingRule) continue;
     if (minCredit !== null) {
       const cmax = typeof r.credit_max === 'number' ? r.credit_max : null;

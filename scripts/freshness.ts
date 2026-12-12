@@ -53,25 +53,30 @@ export type FetcherFn = (
   timeoutMs?: number
 ) => Promise<{ status: number | null; sha256: string | null; note: string }>;
 
-function decodeEntities(text: string): string {
-  return text
-    .replace(/&amp;/gi, '&')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'")
-    .replace(/&nbsp;/gi, ' ');
+const ENTITY_MAP: Readonly<Record<string, string>> = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  nbsp: ' ',
+  '#39': "'",
+  '#x27': "'",
+};
+
+function decodeEntitiesSinglePass(text: string): string {
+  return text.replace(/&(amp|lt|gt|quot|apos|nbsp|#39|#x27);/gi, (full, key: string) => {
+    return ENTITY_MAP[key.toLowerCase()] ?? full;
+  });
 }
 
 export function normalizeContent(rawBytes: Buffer | Uint8Array): string {
   const html = Buffer.from(rawBytes).toString('utf8');
   const stripped = html
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, ' ')
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, ' ')
-    .replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript\s*>/gi, ' ')
+    .replace(/<(script|style|noscript)\b(?:[^>"']|"[^"]*"|'[^']*')*>[\s\S]*?<\/\1\s*>/gi, ' ')
     .replace(/<!--[\s\S]*?-->/g, ' ')
-    .replace(/<[^>]+>/g, ' ');
-  const normalized = decodeEntities(stripped).replace(/\s+/g, ' ').trim();
+    .replace(/<(?:[^>"']|"[^"]*"|'[^']*')*>/g, ' ');
+  const normalized = decodeEntitiesSinglePass(stripped).replace(/\s+/g, ' ').trim();
   return createHash('sha256').update(normalized, 'utf8').digest('hex');
 }
 
