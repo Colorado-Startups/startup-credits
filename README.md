@@ -14,7 +14,7 @@ Credits anyone can claim with no registered company (cloud free tiers and trials
 flowchart LR
   Catalog["catalog/programs.json (47 perks)"] --> Match["match/match.ts"]
   Catalog --> Bundle["scripts/export_bundle.ts -> dist/perks.json"]
-  Catalog --> Fresh["scripts/freshness.ts (66 URLs)"]
+  Catalog --> Fresh["scripts/freshness.ts (67 URLs)"]
   Catalog --> Perkus["Perkus MCP (AI agent)"]
   Profile["Founder profile JSON"] --> Match
   Match --> Perkus

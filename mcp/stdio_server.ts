@@ -11,7 +11,6 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import readline from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import {
   NO_COMPANY,
@@ -583,10 +582,59 @@ export function processLines(lines: readonly string[], catalog: Record<string, u
   return responses;
 }
 
+export function processStreamText(
+  input: string,
+  catalog: Record<string, unknown>
+): { chunks: string[]; remainder: string } {
+  const chunks: string[] = [];
+  let buf = input;
+  while (buf.length > 0) {
+    const trimmedStart = buf.replace(/^(?:\r?\n)+/, '');
+    if (!trimmedStart) {
+      buf = '';
+      break;
+    }
+    buf = trimmedStart;
+    if (/^content-length:/i.test(buf)) {
+      const sepMatch = /\r?\n\r?\n/.exec(buf);
+      if (!sepMatch) break;
+      const headerBlock = buf.slice(0, sepMatch.index);
+      const lenMatch = /content-length:\s*(\d+)/i.exec(headerBlock);
+      const contentLength = lenMatch ? Number(lenMatch[1]) : 0;
+      const bodyStart = sepMatch.index + sepMatch[0].length;
+      const bodySlice = Buffer.from(buf.slice(bodyStart), 'utf8');
+      if (bodySlice.length < contentLength) break;
+      const rawJson = bodySlice.subarray(0, contentLength).toString('utf8');
+      buf = bodySlice.subarray(contentLength).toString('utf8');
+      const [encoded] = processLines([rawJson], catalog);
+      if (encoded) {
+        const encodedBytes = Buffer.byteLength(encoded, 'utf8');
+        chunks.push(`Content-Length: ${encodedBytes}\r\n\r\n${encoded}`);
+      }
+      continue;
+    }
+    const nl = buf.indexOf('\n');
+    if (nl === -1) break;
+    const line = buf.slice(0, nl);
+    buf = buf.slice(nl + 1);
+    const [encoded] = processLines([line], catalog);
+    if (encoded) chunks.push(`${encoded}\n`);
+  }
+  return { chunks, remainder: buf };
+}
+
 export async function serveStdio(catalog: Record<string, unknown>): Promise<void> {
-  const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
-  for await (const line of rl) {
-    for (const encoded of processLines([line], catalog)) {
+  let pending = '';
+  process.stdin.setEncoding('utf8');
+  for await (const chunk of process.stdin) {
+    const res = processStreamText(pending + String(chunk), catalog);
+    pending = res.remainder;
+    for (const out of res.chunks) {
+      process.stdout.write(out);
+    }
+  }
+  if (pending.trim()) {
+    for (const encoded of processLines([pending], catalog)) {
       process.stdout.write(`${encoded}\n`);
     }
   }
@@ -699,9 +747,14 @@ export function selfTest(): number {
   );
   const cmp11 = scOf(18);
   const cmp11Lim5 = scOf(19);
+  const framedOut = processStreamText(
+    `Content-Length: ${Buffer.byteLength('{"jsonrpc":"2.0","id":99,"method":"ping"}', 'utf8')}\r\n\r\n{"jsonrpc":"2.0","id":99,"method":"ping"}`,
+    catalog
+  );
   const parseErr = responses.filter((r) => r.id === null);
 
   const cases: [string, boolean][] = [
+    ['Content-Length framed stdio request produces framed response', framedOut.chunks[0]?.startsWith('Content-Length: ') ?? false],
     [
       'initialize returns serverInfo and AI agent disclosure',
       (initRes.serverInfo as { name: string }).name === 'perkus' && String(initRes.instructions).includes('AI agent'),

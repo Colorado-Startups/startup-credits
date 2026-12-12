@@ -55,17 +55,17 @@ export const ROW_FIELDS = [
   'apply_steps',
 ] as const;
 export const TRAP_FIELDS = ['card_required', 'expiry', 'overage', 'trains_on_data', 'other'] as const;
-export const TEXT_FIELDS = ['id', 'program', 'provider', 'amount_note', 'funding_rule'] as const;
+export const TEXT_FIELDS = ['program', 'provider', 'amount_note'] as const;
 
-const SLUG_RE = /^[a-z0-9-]+$/;
+const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const STEPS_MIN = 2;
 const STEPS_MAX = 5;
 const STEP_WORDS = 25;
 const DASHES = ['\u2014', '\u2013'] as const;
-const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
-const COMPUTED_RE = /\b(equals?|is the sum of|buys about|of it)\b/i;
-const SENTENCE_SPLIT_RE = /(?<=[.!?])\s+/;
+const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/;
+const COMPUTED_RE = /\bsum\b|buys about|that is \$|twelve months/i;
+const SENTENCE_SPLIT_RE = /(?<=[.;])\s+/;
 const COMPUTED_LABEL = '(computed here)';
 
 export class CannotCheck extends Error {
