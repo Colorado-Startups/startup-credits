@@ -1,9 +1,9 @@
 # match
 
-Your startup's profile in, a short list of credit programs out. Each program on the list prints its apply steps, its first-party apply link and the page its facts were read on. Python 3, standard library only.
+Your startup's profile in, a short list of credit programs out. Each program on the list prints its apply steps, its first-party apply link and the page its facts were read on. Node.js 24 TypeScript, zero dependencies.
 
 ```bash
-python3 -I match/match.py match/examples/colorado-preseed-ai.json
+node match/match.ts match/examples/colorado-preseed-ai.json
 ```
 
 Add `--json` for machine-readable output.
@@ -40,8 +40,8 @@ The matcher reads `bucket`, `funding_rule`, `max_age_years` and `covers` as rule
 
 | Command | What it proves |
 |---|---|
-| `python3 -I match/match.py --self-test` | Seeded profiles and programs that must match, need a check or fail; bad profiles refused; the short list prints steps and links |
-| `python3 -I match/match.py --check-catalog` | Every catalog row has the fields the matcher reads, a known `funding_rule` and `covers`, and apply steps with a link |
+| `node match/match.ts --self-test` | Seeded profiles and programs that must match, need a check or fail; bad profiles refused; the short list prints steps and links |
+| `node match/match.ts --check-catalog` | Every catalog row has the fields the matcher reads, a known `funding_rule` and `covers`, and apply steps with a link |
 
 A new `funding_rule` fails `--check-catalog` until `FUNDING_RULES` and `judge()` handle it. Until then the matcher answers "confirm" for that program, never "apply".
 

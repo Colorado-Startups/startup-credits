@@ -85,7 +85,7 @@ Rolling, about 10 minutes (proposed). Responses live in Colorado Startups' priva
 
 | Item | Condition |
 |---|---|
-| Help applying to the direct programs in `catalog/programs.json`, starting from `match/match.py` | Each startup applies itself |
+| Help applying to the direct programs in `catalog/programs.json`, starting from `match/match.ts` | Each startup applies itself |
 | Office hours, every other week for 12 weeks (60 minutes, group) | Starts with cohort 1 |
 | Expert sessions, monthly: power and grid interconnection, GPU and compute procurement, open-weight licensing | Hosts from the community |
 | A cohort channel, then an alumni channel, in the Colorado Startups Slack | The Slack exists (coloradostartups.org/community/, read 2026-11-03) |

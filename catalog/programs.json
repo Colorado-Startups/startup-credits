@@ -1,6 +1,6 @@
 {
  "version": 1,
- "about": "Startup credit programs a founder can apply to. Each row was read on the provider's own page on its checked date, and link is where the application or sign-up starts. Programs change: read the source page before you apply. Edit this file by pull request; catalog/check.py guards it.",
+ "about": "Startup credit programs a founder can apply to. Each row was read on the provider's own page on its checked date, and link is where the application or sign-up starts. Programs change: read the source page before you apply. Edit this file by pull request; catalog/check.ts guards it.",
  "checked": "2026-12-12",
  "buckets": [
   "incorporated",

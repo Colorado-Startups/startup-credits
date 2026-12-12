@@ -13,7 +13,7 @@ November 12, 2026. Every amount and rule below comes from the provider's own pag
 | 5 | Cloudflare for Startups, Tier 3 | $10,000 for 12 months | Under $1M raised and a company email domain | `cloudflare-tier3` |
 | 6 | AWS Activate | $1,000, with up to $5,000 for select participants | A Paid Tier AWS account; not past Series A | `aws-activate` |
 
-The catalog lists 45 programs. Run [`match/match.py`](../match/README.md) with your own profile for the full short list.
+The catalog lists 47 programs. Run [`match/match.ts`](../match/README.md) with your own profile for the full short list.
 
 ## Before you apply
 

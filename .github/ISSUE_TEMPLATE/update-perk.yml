@@ -29,6 +29,6 @@ body:
     id: notes
     attributes:
       label: Source Quote or Freshness Finding
-      description: Short quote from the provider page or row from `scripts/freshness.py`.
+      description: Short quote from the provider page or row from `scripts/freshness.ts`.
     validations:
       required: false

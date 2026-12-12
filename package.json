@@ -1,0 +1,32 @@
+{
+  "name": "startup-credits",
+  "version": "1.0.0",
+  "private": true,
+  "license": "CC0-1.0",
+  "type": "module",
+  "description": "Public catalog of startup credit programs, strict Node 24 TypeScript matcher, and Perkus MCP.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "checks": "node tools/checks.ts",
+    "checks:self-test": "node tools/checks.ts --self-test",
+    "catalog:check": "node catalog/check.ts",
+    "catalog:fix": "node catalog/check.ts --fix",
+    "catalog:self-test": "node catalog/check.ts --self-test",
+    "match:check-catalog": "node match/match.ts --check-catalog",
+    "match:self-test": "node match/match.ts --self-test",
+    "freshness:self-test": "node scripts/freshness.ts --self-test",
+    "export:bundle": "node scripts/export_bundle.ts",
+    "export:check": "node scripts/export_bundle.ts --check",
+    "export:self-test": "node scripts/export_bundle.ts --self-test",
+    "mcp:self-test": "node mcp/stdio_server.ts --self-test",
+    "typecheck": "tsc --noEmit",
+    "test": "node tools/checks.ts --self-test && node catalog/check.ts --self-test && node match/match.ts --self-test && node scripts/freshness.ts --self-test && node scripts/export_bundle.ts --self-test && node mcp/stdio_server.ts --self-test"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^7.0.2"
+  }
+}

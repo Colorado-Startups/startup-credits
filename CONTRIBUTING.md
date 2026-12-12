@@ -30,8 +30,8 @@ No-company cloud trials and free tiers belong in [SoulCraft-Org/pylon](https://g
 | --- | --- |
 | First-party `https` pages only; update `source` and `checked` (`YYYY-MM-DD`) | Every fact must trace to the provider's own page |
 | Label Colorado Startups arithmetic with `(computed here)` | Never credit computed sums to a provider |
-| No `cs_*` or `evidence` JSON keys, no application drafts, no emails | Public catalog only; `tools/checks.py` rejects private data |
-| Zero em dashes (`\u2014`) and zero en dashes (`\u2013`) | `tools/checks.py` and `catalog/check.py` reject them |
+| No `cs_*` or `evidence` JSON keys, no application drafts, no emails | Public catalog only; `tools/checks.ts` rejects private data |
+| Zero em dashes (`\u2014`) and zero en dashes (`\u2013`) | `tools/checks.ts` and `catalog/check.ts` reject them |
 | Disclose **Perkus** as an AI agent run by Colorado Startups | Required wherever Perkus appears |
 | Sign off every commit with `git commit -s` | Required by `.github/dco.yml` |
 | Outbound license: CC0 1.0 (and 0BSD for code) | Inbound equals outbound ([`README.md`](README.md#license)) |
@@ -42,12 +42,13 @@ Run every check that touches your change (zero external dependencies):
 
 | Check | Command |
 | --- | --- |
-| Text, JSON, dash, email, private keys | `python3 -I tools/checks.py --self-test && python3 -I tools/checks.py` |
-| Format and verify catalog | `python3 -I catalog/check.py --fix && python3 -I catalog/check.py --self-test && python3 -I catalog/check.py` |
-| Matcher self-test and catalog check | `python3 -I match/match.py --self-test && python3 -I match/match.py --check-catalog` |
-| Rebuild and verify `dist/perks.json` | `python3 -I scripts/export_bundle.py && python3 -I scripts/export_bundle.py --check` |
-| Freshness monitor self-test | `python3 -I scripts/freshness.py --self-test` |
-| Perkus stdio MCP self-test | `python3 -I mcp/stdio_server.py --self-test` |
+| Text, JSON, dash, email, private keys | `node tools/checks.ts --self-test && node tools/checks.ts` |
+| Format and verify catalog | `node catalog/check.ts --fix && node catalog/check.ts --self-test && node catalog/check.ts` |
+| Matcher self-test and catalog check | `node match/match.ts --self-test && node match/match.ts --check-catalog` |
+| Rebuild and verify `dist/perks.json` | `node scripts/export_bundle.ts && node scripts/export_bundle.ts --check` |
+| Freshness monitor self-test | `node scripts/freshness.ts --self-test` |
+| Perkus stdio MCP self-test | `node mcp/stdio_server.ts --self-test` |
+| TypeScript strict check | `npx tsc --noEmit` |
 
 ## 4. Valid categories and buckets
 
