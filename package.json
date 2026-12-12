@@ -20,9 +20,11 @@
     "export:bundle": "node scripts/export_bundle.ts",
     "export:check": "node scripts/export_bundle.ts --check",
     "export:self-test": "node scripts/export_bundle.ts --self-test",
+    "sync:perkules": "node scripts/sync_perkules.ts",
+    "sync:self-test": "node scripts/sync_perkules.ts --self-test",
     "mcp:self-test": "node mcp/stdio_server.ts --self-test",
     "typecheck": "tsc --noEmit",
-    "test": "node tools/checks.ts --self-test && node catalog/check.ts --self-test && node match/match.ts --self-test && node scripts/freshness.ts --self-test && node scripts/export_bundle.ts --self-test && node mcp/stdio_server.ts --self-test"
+    "test": "node tools/checks.ts --self-test && node catalog/check.ts --self-test && node match/match.ts --self-test && node scripts/freshness.ts --self-test && node scripts/export_bundle.ts --self-test && node scripts/sync_perkules.ts --self-test && node mcp/stdio_server.ts --self-test"
   },
   "dependencies": {},
   "devDependencies": {

@@ -1,0 +1,49 @@
+name: sync-perkules
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - catalog/programs.json
+      - dist/perks.json
+      - scripts/sync_perkules.ts
+      - .github/workflows/sync-perkules.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-perkules-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: perkules-sync
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Verify bundle & sync script
+        run: |
+          node scripts/export_bundle.ts --check
+          node scripts/sync_perkules.ts --self-test
+          node scripts/sync_perkules.ts --dry-run
+
+      - name: Push signed payloads to Perkules Worker (when secrets configured)
+        env:
+          PERKULES_SYNC_URL: ${{ vars.PERKULES_SYNC_URL }}
+          SYNC_WEBHOOK_SECRET: ${{ secrets.SYNC_WEBHOOK_SECRET }}
+        run: |
+          if [ -z "$PERKULES_SYNC_URL" ] || [ -z "$SYNC_WEBHOOK_SECRET" ]; then
+            echo "::notice::PERKULES_SYNC_URL or SYNC_WEBHOOK_SECRET unset; dry-run validation succeeded and live sync skipped."
+            exit 0
+          fi
+          node scripts/sync_perkules.ts

@@ -31,6 +31,8 @@ jobs:
         node match/match.ts --check-catalog
         node scripts/freshness.ts --self-test
         node scripts/export_bundle.ts --check
+        node scripts/sync_perkules.ts --self-test
+        node scripts/sync_perkules.ts --dry-run
         node mcp/stdio_server.ts --self-test
       standard: |
         node tools/checks.ts --self-test
@@ -42,5 +44,7 @@ jobs:
         node match/match.ts --check-catalog
         node scripts/freshness.ts --self-test
         node scripts/export_bundle.ts --check
+        node scripts/sync_perkules.ts --self-test
+        node scripts/sync_perkules.ts --dry-run
         node mcp/stdio_server.ts --self-test
         bash tools/secret_scan.sh
