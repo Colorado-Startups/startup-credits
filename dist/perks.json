@@ -1604,6 +1604,48 @@
   ]
  },
  {
+  "id": "databricks-for-startups",
+  "program": "Databricks for Startups",
+  "provider": "Databricks",
+  "bucket": "funded_or_partner",
+  "category": "cloud-gpu",
+  "credit_first": null,
+  "credit_first_computed": false,
+  "credit_max": 200000,
+  "credit_max_computed": false,
+  "amount_note": "Up to $200,000 in credits for Databricks and Neon. The exact amount depends on qualification and no split between the two is stated.",
+  "covers": [
+   "cpu",
+   "inference"
+  ],
+  "requirements": [
+   "Early-stage startup building data or AI products",
+   "Qualification reviewed per application or investor referral",
+   "Databricks names VC partner firms including Andreessen Horowitz, Battery, General Catalyst, Insight Partners, Menlo Ventures, and NEA"
+  ],
+  "max_age_years": null,
+  "funding_rule": "pre-Series B",
+  "term": null,
+  "traps": {
+   "card_required": null,
+   "expiry": null,
+   "overage": "unknown",
+   "trains_on_data": null,
+   "other": [
+    "The program page states no term, expiry, or review timeline.",
+    "No hard funding limit or split between Databricks and Neon credits is published."
+   ]
+  },
+  "link": "https://www.databricks.com/product/startups",
+  "source": "https://www.databricks.com/product/startups",
+  "checked": "2026-12-12",
+  "apply_steps": [
+   "Open the Databricks for Startups page and choose Apply now.",
+   "Submit the application or ask a qualifying investor to refer your startup.",
+   "Wait for Databricks to review qualification and confirm the credit allocation."
+  ]
+ },
+ {
   "id": "github-startups",
   "program": "GitHub for Startups",
   "provider": "GitHub",
