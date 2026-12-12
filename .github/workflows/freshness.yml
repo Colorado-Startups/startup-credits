@@ -32,8 +32,15 @@ jobs:
           restore-keys: |
             freshness-hashes-
 
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+
+      - run: npm ci --ignore-scripts
+
       - name: Run freshness self-test
-        run: python3 -I scripts/freshness.py --self-test
+        run: node scripts/freshness.ts --self-test
 
       - name: Check catalog URLs
         shell: bash
@@ -43,4 +50,4 @@ jobs:
           if [ ! -f .cache/freshness-hashes.json ]; then
             cp catalog/freshness-hashes.json .cache/freshness-hashes.json
           fi
-          python3 -I scripts/freshness.py --update --state-file .cache/freshness-hashes.json | tee -a "$GITHUB_STEP_SUMMARY"
+          node scripts/freshness.ts --update --state-file .cache/freshness-hashes.json | tee -a "$GITHUB_STEP_SUMMARY"

@@ -4,7 +4,7 @@ Find verified startup credits, check traps, and match your company in seconds.
 
 Brand: [Colorado Startups brand guide](https://colorado-startups.github.io/brand/) | Tracking: [Project Board #16](https://github.com/orgs/Colorado-Startups/projects/16)
 
-This repository holds 46 verified startup credit and discount programs for cloud compute, GPUs, AI inference, dev tools, design, and finance. Every row comes from the provider's own page on its `checked` date.
+This repository holds 47 verified startup credit and discount programs for cloud compute, GPUs, AI inference, dev tools, design, and finance. Every row comes from the provider's own page on its `checked` date.
 
 Credits anyone can claim with no registered company (cloud free tiers and trials) live in [SoulCraft-Org/pylon](https://github.com/SoulCraft-Org/pylon).
 
@@ -12,9 +12,9 @@ Credits anyone can claim with no registered company (cloud free tiers and trials
 
 ```mermaid
 flowchart LR
-  Catalog["catalog/programs.json (46 perks)"] --> Match["match/match.py"]
-  Catalog --> Bundle["scripts/export_bundle.py -> dist/perks.json"]
-  Catalog --> Fresh["scripts/freshness.py (65 URLs)"]
+  Catalog["catalog/programs.json (47 perks)"] --> Match["match/match.ts"]
+  Catalog --> Bundle["scripts/export_bundle.ts -> dist/perks.json"]
+  Catalog --> Fresh["scripts/freshness.ts (67 URLs)"]
   Catalog --> Perkus["Perkus MCP (AI agent)"]
   Profile["Founder profile JSON"] --> Match
   Match --> Perkus
@@ -23,12 +23,12 @@ flowchart LR
 
 | Component | Purpose | Key files and commands |
 | --- | --- | --- |
-| `catalog/` | 46 verified perks across 2 buckets and 8 categories | `catalog/programs.json`, `python3 -I catalog/check.py` |
-| `match/` | Zero-dependency matcher (`yes`, `check`, `no`) | `python3 -I match/match.py match/examples/colorado-preseed-ai.json` |
-| `mcp/`, `plugins/perkus/` | **Perkus** (AI agent run by Colorado Startups): read-only MCP and Claude plugin | `server.json`, `python3 -I mcp/stdio_server.py` |
-| `scripts/`, `dist/` | Open-data `dist/perks.json` bundle and URL freshness monitor | `python3 -I scripts/export_bundle.py --check`, `python3 -I scripts/freshness.py --self-test` |
+| `catalog/` | 47 verified perks across 2 buckets and 8 categories | `catalog/programs.json`, `node catalog/check.ts` |
+| `match/` | Zero-dependency matcher (`yes`, `check`, `no`) | `node match/match.ts match/examples/colorado-preseed-ai.json` |
+| `mcp/`, `plugins/perkus/` | **Perkus** (AI agent run by Colorado Startups): read-only MCP and Claude plugin | `server.json`, `node mcp/stdio_server.ts` |
+| `scripts/`, `dist/` | Open-data `dist/perks.json` bundle and URL freshness monitor | `node scripts/export_bundle.ts --check`, `node scripts/freshness.ts --self-test` |
 | `guides/`, `program/` | GPU credits guide and Accelerator Program design | `guides/free-gpu-credits-for-founders.md`, `program/DESIGN.md` |
-| `tools/`, `quality/` | Text, JSON, dash, email, private-field, and secret gates | `python3 -I tools/checks.py` |
+| `tools/`, `quality/` | Text, JSON, dash, email, private-field, and secret gates | `node tools/checks.ts` |
 
 ## Bucket & Category scoreboard
 
@@ -37,14 +37,14 @@ flowchart LR
 | Bucket | Eligibility gate | Programs |
 | --- | --- | --- |
 | `incorporated` | Needs a registered company | 28 |
-| `funded_or_partner` | Needs outside funding, a partner code, or an invitation | 18 |
-| **Total** | **Verified catalog (`checked` 2026-11-27)** | **46** |
+| `funded_or_partner` | Needs outside funding, a partner code, or an invitation | 19 |
+| **Total** | **Verified catalog (`checked` 2026-12-12)** | **47** |
 
 ### Categories
 
 | Category | Covers | Programs |
 | --- | --- | --- |
-| `cloud-gpu` | Cloud VMs, bare-metal GPUs, and accelerated clusters | 27 |
+| `cloud-gpu` | Cloud VMs, bare-metal GPUs, and accelerated clusters | 28 |
 | `dev-tools` | Hosting, repos, databases, IDEs, and CI sandboxes | 8 |
 | `ai-inference` | Model APIs, voice AI, and generative media inference | 7 |
 | `design-productivity` | 3D CAD/CAM and team workspace tools | 2 |
@@ -55,7 +55,7 @@ flowchart LR
 
 ## Connect Perkus MCP (7 Desktop Apps)
 
-**Disclosure:** Perkus is an AI agent run by Colorado Startups. It provides read-only access to `catalog/programs.json` and `match/match.py` with no API key (`https://coloradostartups.org/mcp/perkus`).
+**Disclosure:** Perkus is an AI agent run by Colorado Startups. It provides read-only access to `catalog/programs.json` and `match/match.ts` with no API key (`https://coloradostartups.org/mcp/perkus`).
 
 ### Tools exposed by Perkus
 
@@ -174,10 +174,10 @@ Add Perkus to `~/.gemini/settings.json`:
 
 ### Local offline stdio runner
 
-Run Perkus locally with Python 3 and zero dependencies:
+Run Perkus locally with Node.js 24 and zero dependencies:
 
 ```bash
-python3 -I mcp/stdio_server.py
+node mcp/stdio_server.ts
 ```
 
 ## Quick CLI match
@@ -185,8 +185,8 @@ python3 -I mcp/stdio_server.py
 | Step | Action |
 | --- | --- |
 | 1. Copy a profile | Copy [`match/examples/colorado-preseed-ai.json`](match/examples/colorado-preseed-ai.json); leave unknown fields `null` |
-| 2. Run the matcher | `python3 -I match/match.py my-startup.json` |
-| 3. Read the guide | No Python? Open [the GPU founder guide](guides/free-gpu-credits-for-founders.md) or [`dist/perks.json`](dist/perks.json) |
+| 2. Run the matcher | `node match/match.ts my-startup.json` |
+| 3. Read the guide | No Node.js? Open [the GPU founder guide](guides/free-gpu-credits-for-founders.md) or [`dist/perks.json`](dist/perks.json) |
 
 ## Contribute
 
@@ -196,12 +196,12 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [Project Board #16](https://github.
 | --- | --- |
 | 1. Pick or open an issue | Use the [Submit Perk](.github/ISSUE_TEMPLATE/submit-perk.yml) or [Update Perk](.github/ISSUE_TEMPLATE/update-perk.yml) form |
 | 2. Branch and edit | Edit `catalog/programs.json` from a first-party `https` source and update `source` + `checked` |
-| 3. Format and bundle | `python3 -I catalog/check.py --fix && python3 -I scripts/export_bundle.py` |
-| 4. Run all checks | `python3 -I tools/checks.py && python3 -I catalog/check.py && python3 -I match/match.py --check-catalog` |
+| 3. Format and bundle | `node catalog/check.ts --fix && node scripts/export_bundle.ts` |
+| 4. Run all checks | `node tools/checks.ts && node catalog/check.ts && node match/match.ts --check-catalog && npx tsc --noEmit` |
 | 5. Sign off and PR | `git commit -s` and open a pull request |
 
 Colorado Startups publishes this catalog for founders; it is not a partner of any provider listed, and no provider paid to appear.
 
 ## License
 
-Everything Colorado Startups wrote here is dedicated to the public domain under [CC0 1.0](LICENSE). The code (`tools/`, `match/match.py`, `catalog/check.py`, `scripts/`, `mcp/`, `.github/workflows/`) is also offered under [0BSD](LICENSES/0BSD.txt). Your contribution comes in under the same terms. Provider names and marks belong to their owners.
+Everything Colorado Startups wrote here is dedicated to the public domain under [CC0 1.0](LICENSE). The code (`tools/`, `match/match.ts`, `catalog/check.ts`, `scripts/`, `mcp/`, `.github/workflows/`) is also offered under [0BSD](LICENSES/0BSD.txt). Your contribution comes in under the same terms. Provider names and marks belong to their owners.

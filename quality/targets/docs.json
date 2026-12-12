@@ -4,8 +4,8 @@
     "params": {
       "areas": [
         {"doc": "guides/free-gpu-credits-for-founders.md", "area": ["catalog/programs.json"]},
-        {"doc": "program/DESIGN.md", "area": ["catalog/programs.json", "match/match.py"]},
-        {"doc": "plugins/perkus/skills/perkus/SKILL.md", "area": ["catalog/programs.json", "mcp/stdio_server.py", "plugins/perkus/.mcp.json"]},
+        {"doc": "program/DESIGN.md", "area": ["catalog/programs.json", "match/match.ts"]},
+        {"doc": "plugins/perkus/skills/perkus/SKILL.md", "area": ["catalog/programs.json", "mcp/stdio_server.ts", "plugins/perkus/.mcp.json"]},
         {"doc": "**", "area": ["{dir}/"]}
       ]
     }

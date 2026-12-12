@@ -5,7 +5,7 @@
 | File | What it is |
 |---|---|
 | `programs.json` | The programs, one row each, in canonical layout (sorted by bucket, provider, then program) |
-| `check.py` | Guards the file: exact fields, plain text, https links, dates, steps, no private fields |
+| `check.ts` | Guards the file: exact fields, plain text, https links, dates, steps, no private fields |
 
 ## A row
 
@@ -20,7 +20,7 @@
 | `covers` | What the credits pay for: `cpu`, `gpu`, `inference`, `other` |
 | `requirements` | Who qualifies, one line each, in the page's terms |
 | `max_age_years` | "Founded within N years", or `null` |
-| `funding_rule` | One of the rules `match/match.py` tests, such as `none`, `pre-Series B` or `invite or selection` |
+| `funding_rule` | One of the rules `match/match.ts` tests, such as `none`, `pre-Series B` or `invite or selection` |
 | `term` | How long the credits last |
 | `traps` | `card_required`, `expiry`, `overage` (`bills`, `stops` or `unknown`), `trains_on_data` and `other` notes |
 | `link` | The first-party page where the application or sign-up starts |
@@ -29,13 +29,13 @@
 
 ## What stays out
 
-A program anyone may join with no company lives in [SoulCraft-Org/pylon](https://github.com/SoulCraft-Org/pylon), not here. A program is left out when its page says it is closed, when its page cannot be read, when the page does not confirm the program or its amount, or by Colorado Startups policy. Application drafts, partner tracks, account records and any `cs_*` or `evidence` field stay in a private repository. `check.py` and `tools/checks.py` refuse them here.
+A program anyone may join with no company lives in [SoulCraft-Org/pylon](https://github.com/SoulCraft-Org/pylon), not here. A program is left out when its page says it is closed, when its page cannot be read, when the page does not confirm the program or its amount, or by Colorado Startups policy. Application drafts, partner tracks, account records and any `cs_*` or `evidence` field stay in a private repository. `check.ts` and `tools/checks.ts` refuse them here.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `python3 -I catalog/check.py` | Every row passes; exit 1 names each finding |
-| `python3 -I catalog/check.py --fix` | Rewrites the file in canonical layout, then checks it |
-| `python3 -I catalog/check.py --self-test` | Seeded good and bad catalogs that must pass or fail |
-| `python3 -I match/match.py --check-catalog` | Every row has what the matcher reads |
+| `node catalog/check.ts` | Every row passes; exit 1 names each finding |
+| `node catalog/check.ts --fix` | Rewrites the file in canonical layout, then checks it |
+| `node catalog/check.ts --self-test` | Seeded good and bad catalogs that must pass or fail |
+| `node match/match.ts --check-catalog` | Every row has what the matcher reads |

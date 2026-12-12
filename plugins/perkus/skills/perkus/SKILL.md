@@ -5,7 +5,7 @@ description: Use Perkus, an AI agent run by Colorado Startups, for questions abo
 
 # Perkus by Colorado Startups
 
-Perkus is an AI agent run by Colorado Startups. It serves read-only data from the `Colorado-Startups/startup-credits` catalog (`https://coloradostartups.org/mcp/perkus` or local `python3 -I mcp/stdio_server.py`) with no API key.
+Perkus is an AI agent run by Colorado Startups. It serves read-only data from the `Colorado-Startups/startup-credits` catalog (`https://coloradostartups.org/mcp/perkus` or local `node mcp/stdio_server.ts`) with no API key.
 
 Credits anyone can get with no registered company (cloud free tiers and trials) live in [SoulCraft-Org/pylon](https://github.com/SoulCraft-Org/pylon), not here. Always point unincorporated or idea-stage founders there first.
 

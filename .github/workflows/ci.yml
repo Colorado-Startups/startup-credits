@@ -20,14 +20,27 @@ jobs:
   ci:
     uses: SoulCraft-Org/bastion/.github/workflows/ci-standard.yml@0719662ec0229ad14c8d1aca4a5f2dfd4c954abf # v7.2.0
     with:
+      node-version: "24"
       short: |
-        python3 -I tools/checks.py --self-test
-        python3 -I tools/checks.py
-        python3 -I catalog/check.py --self-test
-        python3 -I catalog/check.py
-        python3 -I match/match.py --self-test
-        python3 -I match/match.py --check-catalog
-        python3 -I scripts/freshness.py --self-test
-        python3 -I scripts/export_bundle.py --check
-        python3 -I mcp/stdio_server.py --self-test
-      standard: bash tools/secret_scan.sh
+        node tools/checks.ts --self-test
+        node tools/checks.ts
+        npx tsc --noEmit
+        node catalog/check.ts --self-test
+        node catalog/check.ts
+        node match/match.ts --self-test
+        node match/match.ts --check-catalog
+        node scripts/freshness.ts --self-test
+        node scripts/export_bundle.ts --check
+        node mcp/stdio_server.ts --self-test
+      standard: |
+        node tools/checks.ts --self-test
+        node tools/checks.ts
+        npx tsc --noEmit
+        node catalog/check.ts --self-test
+        node catalog/check.ts
+        node match/match.ts --self-test
+        node match/match.ts --check-catalog
+        node scripts/freshness.ts --self-test
+        node scripts/export_bundle.ts --check
+        node mcp/stdio_server.ts --self-test
+        bash tools/secret_scan.sh
