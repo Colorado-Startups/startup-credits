@@ -18,15 +18,16 @@ flowchart LR
   Catalog --> Perkus["Perkus MCP (AI agent)"]
   Profile["Founder profile JSON"] --> Match
   Match --> Perkus
-  Perkus --> Apps["7 AI Desktop Apps + Claude Plugin"]
+  Perkus --> Apps["13+ AI Desktop Apps + Claude Plugin"]
+  Bundle --> Perkules["Colorado-Startups/perkules Sync (product.lock)"]
 ```
 
 | Component | Purpose | Key files and commands |
 | --- | --- | --- |
 | `catalog/` | 47 verified perks across 2 buckets and 8 categories | `catalog/programs.json`, `node catalog/check.ts` |
 | `match/` | Zero-dependency matcher (`yes`, `check`, `no`) | `node match/match.ts match/examples/colorado-preseed-ai.json` |
-| `mcp/`, `plugins/perkus/` | **Perkus** (AI agent run by Colorado Startups): read-only MCP and Claude plugin | `server.json`, `node mcp/stdio_server.ts` |
-| `scripts/`, `dist/` | Open-data `dist/perks.json` bundle and URL freshness monitor | `node scripts/export_bundle.ts --check`, `node scripts/freshness.ts --self-test` |
+| `mcp/`, `plugins/perkus/` | **Perkus** (AI agent run by Colorado Startups, **Powered by [Perkules](https://github.com/Colorado-Startups/perkules)**): read-only MCP and Claude plugin | `server.json`, `node mcp/stdio_server.ts` |
+| `scripts/`, `dist/` | Open-data `dist/perks.json` bundle, URL freshness monitor, and signed Perkules sync | `node scripts/export_bundle.ts --check`, `node scripts/sync_perkules.ts --self-test` |
 | `guides/`, `program/` | GPU credits guide and Accelerator Program design | `guides/free-gpu-credits-for-founders.md`, `program/DESIGN.md` |
 | `tools/`, `quality/` | Text, JSON, dash, email, private-field, and secret gates | `node tools/checks.ts` |
 
@@ -53,9 +54,9 @@ flowchart LR
 | `security` | Compliance and security platform perks | 0 |
 | `other` | Other verified startup credit programs | 0 |
 
-## Connect Perkus MCP (7 Desktop Apps)
+## Connect Perkus MCP (13+ Desktop Apps · Powered by Perkules)
 
-**Disclosure:** Perkus is an AI agent run by Colorado Startups. It provides read-only access to `catalog/programs.json` and `match/match.ts` with no API key (`https://coloradostartups.org/mcp/perkus`).
+**Disclosure:** Perkus is an AI agent run by Colorado Startups, Powered by [Perkules](https://github.com/Colorado-Startups/perkules). It provides read-only access to `catalog/programs.json` and `match/match.ts` with no API key (`https://coloradostartups.org/mcp/perkus`).
 
 ### Tools exposed by Perkus
 
@@ -171,6 +172,10 @@ Add Perkus to `~/.gemini/settings.json`:
   }
 }
 ```
+
+### 8. More Supported AI Desktops (ChatGPT / Codex, Antigravity, Grok Build, M365 Copilot, LM Studio, AnythingLLM)
+
+Any streamable HTTP MCP desktop (`ChatGPT / Codex`, `Microsoft 365 Copilot`, `Antigravity`, `Grok Build`, `LM Studio`, `AnythingLLM`) connects to `https://coloradostartups.org/mcp/perkus` with no key, or runs `node mcp/stdio_server.ts` locally. Bard, Meta AI, and `.cn` endpoints stay excluded.
 
 ### Local offline stdio runner
 
