@@ -31,12 +31,23 @@ export interface OpenPerkRow {
   readonly apply_steps: readonly string[];
 }
 
+export interface PerkulesBucketDef {
+  readonly id: string;
+  readonly label: string;
+  readonly requiresMembership?: boolean;
+}
+
+export interface PerkulesCategoryDef {
+  readonly id: string;
+  readonly label: string;
+}
+
 export interface PerkulesHubConfigPayload {
   readonly hubName: string;
   readonly topic: string;
   readonly vaultMode: 'dollar' | 'count';
-  readonly buckets: readonly string[];
-  readonly categories: readonly string[];
+  readonly buckets: readonly PerkulesBucketDef[];
+  readonly categories: readonly PerkulesCategoryDef[];
 }
 
 export interface PerkulesSyncPayload {
@@ -57,8 +68,19 @@ export interface PerkulesSyncPayload {
   readonly fundingRule: string;
   readonly term: string | null;
   readonly tags: readonly string[];
-  readonly eligibility: Record<string, unknown>;
-  readonly traps: Record<string, unknown>;
+  readonly eligibility: {
+    readonly incorporatedRequired: boolean;
+    readonly maxAgeYears: number | null;
+    readonly needsPartner: boolean;
+    readonly fundingRule: string;
+  };
+  readonly traps: {
+    readonly cardRequired: boolean | null;
+    readonly overage: string;
+    readonly expiry: string;
+    readonly trainsOnData: boolean | null;
+    readonly notes: readonly string[];
+  };
   readonly applyUrl: string;
   readonly sourceUrl: string;
   readonly isExclusive: false;
@@ -93,11 +115,17 @@ export function assertPublicHttpsUrl(raw: string, field: string): string {
   return u.href;
 }
 
-export function assertPublicRecordOnly(record: Record<string, unknown>): void {
-  for (const key of Object.keys(record)) {
+export function assertPublicRecordOnly(node: unknown, where = '$'): void {
+  if (Array.isArray(node)) {
+    node.forEach((item, idx) => assertPublicRecordOnly(item, `${where}[${idx}]`));
+    return;
+  }
+  if (!node || typeof node !== 'object') return;
+  for (const [key, val] of Object.entries(node as Record<string, unknown>)) {
     if (key.startsWith('cs_') || key === 'evidence' || key === 'redemption_code' || key === 'redemptionCode') {
-      throw new Error(`Forbidden private field "${key}" in catalog row`);
+      throw new Error(`Forbidden private field "${key}" at ${where}.${key}`);
     }
+    assertPublicRecordOnly(val, `${where}.${key}`);
   }
 }
 
@@ -106,18 +134,25 @@ export function signWebhookBody(secret: string, body: string): string {
 }
 
 export function toPerkulesSyncPayload(row: OpenPerkRow, includeHubConfig = false): PerkulesSyncPayload {
-  assertPublicRecordOnly(row as unknown as Record<string, unknown>);
+  assertPublicRecordOnly(row);
   if (!SLUG_RE.test(row.id) || !SLUG_RE.test(row.bucket) || !SLUG_RE.test(row.category)) {
     throw new Error(`Invalid slug format in perk "${row.id}"`);
   }
   const applyUrl = assertPublicHttpsUrl(row.link, `${row.id}.link`);
   const sourceUrl = assertPublicHttpsUrl(row.source, `${row.id}.source`);
 
-  const eligibility: Record<string, unknown> = {
-    incorporated: true,
-    maxAgeYears: typeof row.max_age_years === 'number' ? row.max_age_years : null,
-    partnerRequired: row.bucket === 'funded_or_partner',
-    fundingRule: row.funding_rule ?? 'none',
+  const rawTraps = row.traps ?? {};
+  const traps = {
+    cardRequired: typeof rawTraps.card_required === 'boolean' ? rawTraps.card_required : null,
+    overage: typeof rawTraps.overage === 'string' && rawTraps.overage.trim() ? rawTraps.overage : 'unknown',
+    expiry:
+      typeof rawTraps.expiry === 'string' && rawTraps.expiry.trim()
+        ? rawTraps.expiry
+        : 'See provider source terms.',
+    trainsOnData: typeof rawTraps.trains_on_data === 'boolean' ? rawTraps.trains_on_data : null,
+    notes: Array.isArray(rawTraps.other)
+      ? rawTraps.other.filter((item): item is string => typeof item === 'string')
+      : [],
   };
 
   return {
@@ -138,8 +173,13 @@ export function toPerkulesSyncPayload(row: OpenPerkRow, includeHubConfig = false
     fundingRule: row.funding_rule ?? 'none',
     term: row.term ?? null,
     tags: [...row.covers],
-    eligibility,
-    traps: row.traps ?? {},
+    eligibility: {
+      incorporatedRequired: true,
+      maxAgeYears: typeof row.max_age_years === 'number' ? row.max_age_years : null,
+      needsPartner: row.bucket === 'funded_or_partner',
+      fundingRule: row.funding_rule ?? 'none',
+    },
+    traps,
     applyUrl,
     sourceUrl,
     isExclusive: false,
@@ -151,8 +191,17 @@ export function toPerkulesSyncPayload(row: OpenPerkRow, includeHubConfig = false
             hubName: 'Colorado Startups',
             topic: 'verified startup credit and perk programs for Colorado founders',
             vaultMode: 'dollar' as const,
-            buckets: ['incorporated', 'funded_or_partner'],
-            categories: ['cloud-gpu', 'ai-inference', 'dev-tools', 'finance-legal', 'design-productivity'],
+            buckets: [
+              { id: 'incorporated', label: 'Incorporated', requiresMembership: false },
+              { id: 'funded_or_partner', label: 'Funded or Partner', requiresMembership: false },
+            ],
+            categories: [
+              { id: 'cloud-gpu', label: 'Cloud & GPU' },
+              { id: 'ai-inference', label: 'AI Inference' },
+              { id: 'dev-tools', label: 'Dev Tools' },
+              { id: 'finance-legal', label: 'Finance & Legal' },
+              { id: 'design-productivity', label: 'Design & Productivity' },
+            ],
           },
         }
       : {}),
@@ -180,7 +229,12 @@ function runSelfTest(): void {
     max_age_years: 7,
     funding_rule: 'none',
     term: '24 months',
-    traps: { card_required: false, overage: 'bills', trains_on_data: false },
+    traps: {
+      card_required: false,
+      overage: 'bills',
+      trains_on_data: false,
+      other: ['First-party verification note'],
+    },
     link: 'https://www.databricks.com/company/startups',
     source: 'https://www.databricks.com/company/startups',
     checked: '2026-12-12',
@@ -188,14 +242,25 @@ function runSelfTest(): void {
   };
   const payloads = buildSyncPayloads([sample]);
   assert.equal(payloads.length, 1);
-  assert.equal(payloads[0]?.isExclusive, false);
-  assert.equal(payloads[0]?.hubConfig?.hubName, 'Colorado Startups');
-  assert.match(signWebhookBody('secret-demo', JSON.stringify(payloads[0])), /^sha256=[0-9a-f]{64}$/);
+  const first = payloads[0]!;
+  assert.equal(first.isExclusive, false);
+  assert.equal(first.eligibility.incorporatedRequired, true);
+  assert.equal(first.eligibility.needsPartner, false);
+  assert.equal(first.traps.cardRequired, false);
+  assert.equal(first.traps.trainsOnData, false);
+  assert.deepEqual(first.traps.notes, ['First-party verification note']);
+  assert.equal(first.hubConfig?.hubName, 'Colorado Startups');
+  assert.equal(first.hubConfig?.buckets[0]?.id, 'incorporated');
+  assert.equal(first.hubConfig?.categories[0]?.id, 'cloud-gpu');
+  assert.match(signWebhookBody('secret-demo', JSON.stringify(first)), /^sha256=[0-9a-f]{64}$/);
+  for (const badKey of ['cs_private', 'evidence', 'redemption_code', 'redemptionCode']) {
+    assert.throws(() => toPerkulesSyncPayload({ ...sample, [badKey]: 'bad' } as unknown as OpenPerkRow));
+  }
   assert.throws(() =>
-    toPerkulesSyncPayload({ ...sample, cs_private: 'bad' } as unknown as OpenPerkRow),
+    toPerkulesSyncPayload({ ...sample, traps: { nested: { evidence: 'secret' } } } as unknown as OpenPerkRow),
   );
   assert.throws(() => assertPublicHttpsUrl('http://127.0.0.1/hook', 'syncUrl'));
-  console.log('sync_perkules.ts --self-test passed (5 assertions).');
+  console.log('sync_perkules.ts --self-test passed (12 assertions).');
 }
 
 async function main(): Promise<void> {
@@ -238,4 +303,7 @@ async function main(): Promise<void> {
   console.log(`Synced ${payloads.length} perks to Perkules webhook.`);
 }
 
-void main();
+const isEntrypoint = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isEntrypoint) {
+  void main();
+}
